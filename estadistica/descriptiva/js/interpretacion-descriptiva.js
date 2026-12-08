@@ -99,7 +99,7 @@ function generarRespuestaDescriptiva(payload) {
   }
 
   if (/robust|recortad|winsoriz|confiable/.test(q)) {
-    return intro + `La media recortada al 5% es ${fmtD(r.mediaRecortada5,3)} y la media winsorizada al 5% es ${fmtD(r.mediaWinsorizada5,3)}, comparadas con el promedio simple de ${fmtD(r.promedio,3)}. Estas versiones "recortan" o "suavizan" el efecto de los valores más extremos del 5% superior e inferior de tus datos. Si son muy parecidas al promedio simple, tus datos no tienen valores extremos influyentes; si difieren bastante, sí los hay. Nota: con muestras pequeñas (menos de 20 datos aproximadamente), el recorte del 5% puede no eliminar ningún dato, por lo que estos valores pueden coincidir exactamente con el promedio.`;
+    return intro + `La media recortada al 5% es ${fmtD(r.mediaRecortada5,3)} y la media winsorizada al 5% es ${fmtD(r.mediaWinsorizada5,3)}, comparadas con el promedio simple de ${fmtD(r.promedio,3)}. Estas versiones "recortan" o "suavizan" el efecto de los valores más extremos del 5% superior e inferior de tus datos. Si son muy parecidas al promedio simple, tus datos no tienen valores extremos influyentes; si difieren bastante, sí los hay. Nota: con menos de 20 datos, el 5% no alcanza a una observación entera; la media recortada descuenta entonces de forma proporcional los extremos (método de sgmean y Statgraphics), mientras que la winsorizada solo reemplaza valores cuando 5% de n llega a 1, y si no, coincide con el promedio.`;
   }
 
   if (/qué significa|que significa|interpretar|explica|análisis|resumen/.test(q)) {

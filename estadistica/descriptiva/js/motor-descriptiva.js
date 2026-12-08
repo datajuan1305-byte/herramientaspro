@@ -5,20 +5,20 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * Percentil por interpolación lineal (método tipo 7, el más común:
- * el mismo que usa Excel PERCENTILE.INC y R por defecto).
+ * Cuantil de Hyndman y Fan, tipo 2 (el de Statgraphics y el valor por defecto
+ * de sgmean::sg_quantile). Con n·p entero promedia dos observaciones; si no,
+ * toma la observación en la posición ceiling(n·p).
  * @param {number[]} sorted - datos YA ordenados ascendentemente
  * @param {number} p - proporción entre 0 y 1
  */
-function percentilLineal(sorted, p) {
+function cuantilTipo2(sorted, p) {
   const n = sorted.length;
-  if (n === 1) return sorted[0];
-  const idx = p * (n - 1);
-  const lo = Math.floor(idx);
-  const hi = Math.ceil(idx);
-  if (lo === hi) return sorted[lo];
-  const w = idx - lo;
-  return sorted[lo] + w * (sorted[hi] - sorted[lo]);
+  const fijar = i => Math.min(Math.max(i, 1), n);   // posiciones de 1 a n
+  const np = n * p;
+  const r = Math.round(np);
+  if (Math.abs(np - r) < 1e-9 * Math.max(1, np))
+    return 0.5 * (sorted[fijar(r) - 1] + sorted[fijar(r + 1) - 1]);
+  return sorted[fijar(Math.ceil(np)) - 1];
 }
 
 function mediana(sorted) {
@@ -36,18 +36,32 @@ function calcularModa(datos) {
   return { valores: modas, texto: modas.join(', ') + (modas.length > 1 ? ' (multimodal)' : ''), maxFreq };
 }
 
+/**
+ * Media recortada proporcional (sgmean::sgmean). k = gamma·n puede ser
+ * fraccionario: cada observación pesa lo que se solapa con el intervalo
+ * [k, n − k]. Con k entero coincide con mean(x, trim = gamma) de R; si no,
+ * R trunca k y sgmean lo trata de forma continua.
+ */
 function mediaRecortada(sorted, gamma = 0.05) {
   const n = sorted.length;
-  const g = Math.floor(n * gamma);
-  const recortados = sorted.slice(g, n - g);
-  if (recortados.length === 0) return NaN;
-  return recortados.reduce((a, b) => a + b, 0) / recortados.length;
+  const k = gamma * n;
+  let num = 0;
+  for (let i = 1; i <= n; i++) {
+    const w = Math.max(0, Math.min(i, n - k) - Math.max(i - 1, k));
+    if (w > 0) num += w * sorted[i - 1];
+  }
+  return num / (n - 2 * k);
 }
 
+/**
+ * Media y sigma winsorizadas (sgmean::winsorized_mean / winsorized_sigma).
+ * Se reemplazan k = floor(n·gamma) valores en cada cola (truncamiento entero,
+ * como Statgraphics). Sigma = sd de la muestra winsorizada × √((n−1)/(n−2k−1)).
+ */
 function mediaYSigmaWinsorizada(sorted, gamma = 0.05) {
   const n = sorted.length;
-  const g = Math.floor(n * gamma);
-  if (n - 2 * g <= 0) return { media: NaN, sigma: NaN };
+  const g = Math.floor(n * gamma + 1e-9);
+  if (n - 2 * g - 1 <= 0) return { media: NaN, sigma: NaN };
   const winsorizado = sorted.map((_, i) => {
     if (i < g) return sorted[g];
     if (i >= n - g) return sorted[n - 1 - g];
@@ -55,7 +69,7 @@ function mediaYSigmaWinsorizada(sorted, gamma = 0.05) {
   });
   const mediaW = winsorizado.reduce((a, b) => a + b, 0) / n;
   const sumaSqDesv = winsorizado.reduce((acc, y) => acc + (y - mediaW) ** 2, 0);
-  const sigmaW = Math.sqrt(sumaSqDesv / (n - 1));
+  const sigmaW = Math.sqrt(sumaSqDesv / (n - 1)) * Math.sqrt((n - 1) / (n - 2 * g - 1));
   return { media: mediaW, sigma: sigmaW };
 }
 
@@ -103,15 +117,15 @@ function calcularDescriptiva(datos) {
     ? Math.exp(datos.reduce((acc, x) => acc + Math.log(x), 0) / n)
     : null;
 
-  const mRecortada = n >= 4 ? mediaRecortada(sorted, 0.05) : NaN;
-  const { media: mWinsorizada, sigma: sigmaWinsorizada } = n >= 4
+  const mRecortada = n >= 2 ? mediaRecortada(sorted, 0.05) : NaN;
+  const { media: mWinsorizada, sigma: sigmaWinsorizada } = n >= 2
     ? mediaYSigmaWinsorizada(sorted, 0.05)
     : { media: NaN, sigma: NaN };
 
   const sumaSqDesv = datos.reduce((acc, x) => acc + (x - promedio) ** 2, 0);
   const varianza = n > 1 ? sumaSqDesv / (n - 1) : NaN;
   const desvEst = Math.sqrt(varianza);
-  const coefVariacion = promedio !== 0 ? (desvEst / Math.abs(promedio)) * 100 : NaN;
+  const coefVariacion = promedio !== 0 ? (desvEst / promedio) * 100 : NaN;
   const errorEstandar = n > 0 ? desvEst / Math.sqrt(n) : NaN;
 
   const dam = calcularDAM(datos, med);
@@ -121,21 +135,23 @@ function calcularDescriptiva(datos) {
   const maximo = sorted[n - 1];
   const rango = maximo - minimo;
 
-  const q1 = percentilLineal(sorted, 0.25);
-  const q3 = percentilLineal(sorted, 0.75);
+  const q1 = cuantilTipo2(sorted, 0.25);
+  const q3 = cuantilTipo2(sorted, 0.75);
   const riq = q3 - q1;
 
-  const sextil1_6 = percentilLineal(sorted, 1 / 6);
-  const sextil5_6 = percentilLineal(sorted, 5 / 6);
+  const sextil1_6 = cuantilTipo2(sorted, 1 / 6);
+  const sextil5_6 = cuantilTipo2(sorted, 5 / 6);
   const rangoIntersextil = sextil5_6 - sextil1_6;
 
-  const m2 = sumaSqDesv / n;
-  const m3 = datos.reduce((acc, x) => acc + (x - promedio) ** 3, 0) / n;
-  const m4 = datos.reduce((acc, x) => acc + (x - promedio) ** 4, 0) / n;
-
-  const sesgo = m2 > 0 ? m3 / Math.pow(m2, 1.5) : NaN;
+  // Forma: sesgo G1 y curtosis G2 ajustados (sgmean::skewness / kurtosis, Statgraphics)
+  const z = desvEst > 0 ? datos.map(x => (x - promedio) / desvEst) : null;
+  const sumaZ3 = z ? z.reduce((acc, v) => acc + v ** 3, 0) : NaN;
+  const sumaZ4 = z ? z.reduce((acc, v) => acc + v ** 4, 0) : NaN;
+  const sesgo = n >= 3 ? (n / ((n - 1) * (n - 2))) * sumaZ3 : NaN;
+  const curtosis = n >= 4
+    ? (n * (n + 1) / ((n - 1) * (n - 2) * (n - 3))) * sumaZ4 - 3 * (n - 1) ** 2 / ((n - 2) * (n - 3))
+    : NaN;
   const sesgoEstandarizado = sesgo / Math.sqrt(6 / n);
-  const curtosis = m2 > 0 ? m4 / (m2 * m2) - 3 : NaN;
   const curtosisEstandarizada = curtosis / Math.sqrt(24 / n);
 
   return {

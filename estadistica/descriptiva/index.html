@@ -299,9 +299,8 @@ function calcularTodo() {
 
 function renderResultados(r, datos) {
   const panel = document.getElementById('resultados-panel');
-  const notaTrim = datos.length < 20
-    ? `<p style="font-size:0.72rem;color:var(--text3);margin-top:0.8rem;">ℹ️ Con menos de 20 datos, el recorte del 5% no elimina ningún valor (redondea hacia abajo a 0), por eso la media recortada y la winsorizada pueden coincidir con el promedio simple.</p>`
-    : '';
+  const notaTrim = `<p style="font-size:0.72rem;color:var(--text3);margin-top:0.8rem;">ℹ️ Métodos de Statgraphics y del paquete <strong>sgmean</strong>: media recortada proporcional, cuartiles y sextiles tipo 2, sesgo y curtosis ajustados (G1, G2). Excel y R base usan otros criterios (cuartiles tipo 7, <code>mean(x, trim=)</code> truncado) y pueden dar valores algo distintos.` +
+    (datos.length < 20 ? ` Con menos de 20 datos, el 5% no llega a una observación entera: la media recortada descuenta de forma proporcional los extremos y la winsorizada puede coincidir con el promedio.` : '') + `</p>`;
 
   panel.innerHTML = `
     <h3>Resumen estadístico</h3>
@@ -429,6 +428,8 @@ function preguntar() {
 <p>Dos grupos pueden tener el mismo promedio y comportarse muy distinto. La <strong>desviación estándar</strong> indica, en las mismas unidades de los datos, cuánto se alejan en promedio de la media. El <strong>coeficiente de variación</strong> (desviación ÷ media) permite comparar variabilidad entre variables con unidades o escalas distintas: valores superiores a 30 % suelen interpretarse como alta variabilidad relativa.</p>
 <h3>Cuartiles y valores atípicos</h3>
 <p>Los cuartiles dividen los datos ordenados en cuatro partes iguales. El <strong>rango intercuartílico</strong> (Q3 − Q1) mide la dispersión del 50 % central. Una regla común considera atípico cualquier dato que esté por debajo de Q1 − 1,5·IQR o por encima de Q3 + 1,5·IQR. Un atípico no siempre es un error: puede ser un caso real que merece revisión.</p>
+<h3>Qué métodos usa esta calculadora</h3>
+<p>Los resultados siguen los criterios de <strong>Statgraphics</strong> y del paquete de R y Python <strong>sgmean</strong>: la media recortada es <em>proporcional</em> (si el 5 % de n no es un número entero, los extremos se descuentan en parte en lugar de redondear), los cuartiles y sextiles son de <em>tipo 2</em> de Hyndman y Fan, y el sesgo y la curtosis llevan el ajuste de muestra pequeña (G1 y G2). Excel y la función <code>quantile()</code> de R usan por defecto el tipo 7, así que con pocos datos los cuartiles pueden diferir ligeramente. El código R y Python que descargas usa el mismo paquete y reproduce estos números.</p>
 <h3>Cómo usar la herramienta</h3>
 <p>Pega tus datos separados por coma, espacio o salto de línea, o sube un archivo CSV o Excel. Presiona <em>Calcular</em> y revisa el resumen y los gráficos. Puedes describir el contexto de tus datos y hacer preguntas sobre el resultado, por ejemplo sobre dispersión, simetría o valores atípicos.</p>
 <div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo resuelto</h3><p>Datos: 12, 15, 18, 14, 20, 9, 16, 15, 22, 13 (n = 10). La <strong>media</strong> es 15,4 y la <strong>mediana</strong> 15; al ser casi iguales, la distribución es aproximadamente simétrica. La desviación estándar muestral es 3,84, por lo que el coeficiente de variación es de 24,9 %: variabilidad moderada. Los cuartiles son Q1 = 13,25 y Q3 = 17,5, con IQR = 4,25; ningún dato queda fuera de [6,9; 23,9], así que no hay atípicos. Pega esos números en la calculadora y compara.</p></div>
