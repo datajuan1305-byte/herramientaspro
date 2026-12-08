@@ -192,6 +192,22 @@
 <h3>3. Elija la prueba</h3>
 <ul><li><strong>Ji-cuadrado de independencia:</strong> compara dos variables categóricas en grupos distintos de personas. Exige frecuencias esperadas de al menos 5 en el 80 % de las celdas.</li><li><strong>Fisher exacto:</strong> alternativa cuando hay frecuencias pequeñas.</li><li><strong>McNemar:</strong> los mismos sujetos medidos dos veces con respuesta sí/no.</li><li><strong>Kappa de Cohen:</strong> acuerdo entre dos evaluadores.</li><li><strong>Bondad de ajuste:</strong> si una variable sigue una distribución esperada.</li></ul>
 <p>Cada resultado incluye la tabla de frecuencias esperadas, los residuos, la V de Cramér como medida del tamaño de la asociación, una interpretación en lenguaje claro y el código equivalente en R y Python. Esta herramienta es de apoyo académico y no reemplaza el criterio de un docente o de un estadístico.</p>
+<h3>Cómo decidir entre las pruebas</h3>
+<p>Pregúntese primero qué relación hay entre los datos. Si compara dos variables categóricas en <strong>grupos distintos</strong> de personas (por ejemplo, tratamiento y respuesta), use ji-cuadrado de independencia. Si alguna frecuencia esperada es menor que 5, en una tabla 2 × 2 use Fisher exacto. Si son las <strong>mismas personas</strong> medidas antes y después con una respuesta sí/no, use McNemar. Si dos evaluadores clasifican los mismos casos, mida el acuerdo con kappa de Cohen.</p>
+<div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo: tratamiento y mejoría</h3><p>Con 20 pacientes, 8 de 10 tratados mejoraron y 3 de 10 del grupo control también. Las frecuencias esperadas son 5,5 en dos celdas y 4,5 en las otras dos; como hay celdas por debajo de 5, conviene Fisher exacto en lugar de ji-cuadrado. La herramienta muestra la tabla de frecuencias esperadas para que usted vea esto directamente.</p></div>
+<h3>Cómo leer el resultado</h3>
+<p>El <strong>valor-p</strong> indica si hay evidencia de asociación: si es menor que el nivel de significancia elegido (por ejemplo, 0,05), se rechaza la independencia. Pero un valor-p pequeño no dice qué tan fuerte es la relación. Para eso está la <strong>V de Cramér</strong>, que va de 0 (sin asociación) a 1 (asociación perfecta); como referencia general, 0,1 se considera pequeña, 0,3 mediana y 0,5 grande en tablas 2 × 2, y en tablas más grandes los umbrales son algo menores. Los <strong>residuos ajustados</strong> señalan qué celdas se alejan más de lo esperado: los mayores que 2 en valor absoluto son los que más contribuyen a la asociación. En kappa de Cohen, una referencia habitual (Landis y Koch) llama «moderado» al acuerdo entre 0,41 y 0,60, «sustancial» entre 0,61 y 0,80 y «casi perfecto» por encima de 0,81.</p>
+<h3>Errores frecuentes</h3>
+<ul>
+<li>Escribir porcentajes en vez de <strong>conteos</strong>: las pruebas necesitan el número de casos de cada celda.</li>
+<li>Usar ji-cuadrado con datos <strong>pareados</strong> (las mismas personas dos veces): corresponde McNemar.</li>
+<li>Dejar categorías con muy pocos casos: conviene agruparlas si tiene sentido.</li>
+<li>Probar muchas combinaciones de variables y quedarse con la que sale significativa: con muchas pruebas aumenta el riesgo de falsos positivos, y para eso la herramienta ofrece el ajuste de Holm en las pruebas por lotes.</li>
+</ul>
+<h3>Preguntas frecuentes</h3>
+<details><summary>¿Cuántos datos necesito?</summary><p>Para ji-cuadrado, que la mayoría de las frecuencias esperadas sean de al menos 5. Con menos casos, Fisher exacto (en tablas 2 × 2) es más confiable.</p></details>
+<details><summary>¿La tabla tiene que ser cuadrada?</summary><p>No. Puede ser de cualquier tamaño entre 2 × 2 y 20 × 20, incluidas tablas como 2 × 3 o 3 × 4.</p></details>
+<details><summary>¿Puedo pegar la tabla desde Excel?</summary><p>Sí. Copie las celdas en Excel o Word y pegue en cualquier celda de la tabla de entrada.</p></details>
 </article>
 <div class="hp-footer" role="contentinfo">
   <strong>HerramientasPro Colombia</strong> — herramientas digitales gratuitas para profesionales colombianos.<br>
