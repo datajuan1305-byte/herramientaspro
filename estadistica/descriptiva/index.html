@@ -107,7 +107,7 @@
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué diferencia hay entre varianza y desviación estándar?", "acceptedAnswer": {"@type": "Answer", "text": "La desviación estándar es la raíz cuadrada de la varianza. La varianza está en unidades al cuadrado, por eso la desviación estándar es más fácil de interpretar."}}, {"@type": "Question", "name": "¿Cuándo se divide entre n y cuándo entre n − 1?", "acceptedAnswer": {"@type": "Answer", "text": "Si los datos son una muestra y se quiere estimar la variabilidad de la población, se divide entre n − 1 (varianza muestral). Si son toda la población, se divide entre n."}}, {"@type": "Question", "name": "¿Qué indica una asimetría positiva?", "acceptedAnswer": {"@type": "Answer", "text": "Que la cola derecha de la distribución es más larga: hay unos pocos valores altos que jalan la media por encima de la mediana."}}, {"@type": "Question", "name": "¿Cuántos datos necesito?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes calcular con pocos datos, pero con menos de 20 a 30 observaciones las medidas son poco estables y deben interpretarse con prudencia."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Por qué la desviación estándar muestral divide por n − 1?", "acceptedAnswer": {"@type": "Answer", "text": "Porque la media se estimó con los mismos datos; dividir por n − 1 corrige el sesgo y estima mejor la varianza de la población."}}, {"@type": "Question", "name": "¿Cuándo es mejor la mediana que la media?", "acceptedAnswer": {"@type": "Answer", "text": "Cuando hay asimetría marcada o valores extremos, porque la mediana casi no se mueve con ellos."}}, {"@type": "Question", "name": "¿Qué CV se considera aceptable?", "acceptedAnswer": {"@type": "Answer", "text": "No hay un límite universal: depende de la variable y del método de medición. Compárelo con valores de referencia de su disciplina."}}, {"@type": "Question", "name": "¿Cómo detecto un valor atípico?", "acceptedAnswer": {"@type": "Answer", "text": "Una regla común marca los valores fuera de 1,5 veces el rango intercuartílico desde los cuartiles. Es una alerta para revisar el dato, no una orden de eliminarlo."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4565099814624986" crossorigin="anonymous"></script>
   <style id="hp-footer-css">
 .hp-footer{margin:2.5rem 0 0;padding:1.5rem 1rem 2rem;border-top:1px solid rgba(128,128,128,.35);text-align:center;font:13px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:inherit;opacity:.9}
@@ -419,26 +419,43 @@ function preguntar() {
 }
 </script>
 <article class="edu-pro" id="guia-educativa">
-<h2>¿Para qué sirve la estadística descriptiva?</h2>
-<h3>Resumir miles de datos en pocos números</h3>
-<p>Antes de aplicar cualquier prueba o modelo hay que <strong>conocer los datos</strong>. La estadística descriptiva los resume en medidas de <em>tendencia central</em> (media, mediana, moda), de <em>dispersión</em> (rango, varianza, desviación estándar, coeficiente de variación, rango intercuartílico) y de <em>forma</em> (asimetría y curtosis). Con ellas se sabe dónde se concentran los valores, cuánto se alejan entre sí y si la distribución es simétrica o está cargada hacia un lado.</p>
-<h3>Media o mediana: ¿cuál usar?</h3>
-<p>La <strong>media</strong> es el promedio aritmético y usa todos los datos, pero es sensible a valores extremos. La <strong>mediana</strong> es el valor central y resiste los atípicos. Si la media y la mediana son muy distintas, suele haber asimetría o valores extremos. Por ejemplo, en un conjunto de salarios con un ingreso muy alto, la mediana describe mejor al trabajador típico que la media.</p>
-<h3>Dispersión: el complemento indispensable</h3>
-<p>Dos grupos pueden tener el mismo promedio y comportarse muy distinto. La <strong>desviación estándar</strong> indica, en las mismas unidades de los datos, cuánto se alejan en promedio de la media. El <strong>coeficiente de variación</strong> (desviación ÷ media) permite comparar variabilidad entre variables con unidades o escalas distintas: valores superiores a 30 % suelen interpretarse como alta variabilidad relativa.</p>
-<h3>Cuartiles y valores atípicos</h3>
-<p>Los cuartiles dividen los datos ordenados en cuatro partes iguales. El <strong>rango intercuartílico</strong> (Q3 − Q1) mide la dispersión del 50 % central. Una regla común considera atípico cualquier dato que esté por debajo de Q1 − 1,5·IQR o por encima de Q3 + 1,5·IQR. Un atípico no siempre es un error: puede ser un caso real que merece revisión.</p>
-<h3>Qué métodos usa esta calculadora</h3>
-<p>Los resultados siguen los criterios de <strong>Statgraphics</strong> y del paquete de R y Python <strong>sgmean</strong>: la media recortada es <em>proporcional</em> (si el 5 % de n no es un número entero, los extremos se descuentan en parte en lugar de redondear), los cuartiles y sextiles son de <em>tipo 2</em> de Hyndman y Fan, y el sesgo y la curtosis llevan el ajuste de muestra pequeña (G1 y G2). Excel y la función <code>quantile()</code> de R usan por defecto el tipo 7, así que con pocos datos los cuartiles pueden diferir ligeramente. El código R y Python que descargas usa el mismo paquete y reproduce estos números.</p>
-<h3>Cómo usar la herramienta</h3>
-<p>Pega tus datos separados por coma, espacio o salto de línea, o sube un archivo CSV o Excel. Presiona <em>Calcular</em> y revisa el resumen y los gráficos. Puedes describir el contexto de tus datos y hacer preguntas sobre el resultado, por ejemplo sobre dispersión, simetría o valores atípicos.</p>
-<div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo resuelto</h3><p>Datos: 12, 15, 18, 14, 20, 9, 16, 15, 22, 13 (n = 10). La <strong>media</strong> es 15,4 y la <strong>mediana</strong> 15; al ser casi iguales, la distribución es aproximadamente simétrica. La desviación estándar muestral es 3,84, por lo que el coeficiente de variación es de 24,9 %: variabilidad moderada. Los cuartiles son Q1 = 13,25 y Q3 = 17,5, con IQR = 4,25; ningún dato queda fuera de [6,9; 23,9], así que no hay atípicos. Pega esos números en la calculadora y compara.</p></div>
+<h2>Estadística descriptiva para informes técnicos</h2>
+<h3>Para qué sirve en la práctica</h3>
+<p>Antes de cualquier prueba o modelo, un resumen descriptivo permite verificar la calidad de los datos, detectar errores de digitación y decidir qué análisis procede. En un informe técnico casi siempre se reporta una medida de tendencia central, una de variabilidad y el tamaño de muestra.</p>
+<h3>Ejemplo aplicado: peso al destete de terneros</h3>
+<p>Diez terneros pesaron (kg): 182, 190, 178, 195, 185, 188, 192, 181, 187 y 240.</p>
+<ul>
+<li><strong>Con todos los datos:</strong> media 191,8 kg; mediana 187,5 kg; desviación estándar 17,71 kg; coeficiente de variación (CV) 9,23 %.</li>
+<li><strong>Sin el valor de 240 kg:</strong> media 186,4 kg; mediana 187,0 kg; desviación 5,50 kg; CV 2,95 %.</li>
+</ul>
+<p>Un solo dato extremo movió la media casi 5,4 kg y triplicó la desviación, mientras que la mediana cambió solo medio kilo. La lección no es borrar el 240: primero hay que averiguar si es un error de registro o un animal realmente distinto, y reportar la decisión. Para estos casos, la herramienta también calcula la media recortada y la winsorizada, que limitan la influencia de los extremos.</p>
+<h3>Qué reportar según el tipo de datos</h3>
+<ul>
+<li>Datos aproximadamente simétricos: media ± desviación estándar y n.</li>
+<li>Datos asimétricos o con atípicos: mediana y cuartiles.</li>
+<li>Comparar variabilidad entre variables con unidades distintas: coeficiente de variación.</li>
+</ul>
+<h3>Errores frecuentes en la práctica</h3>
+<ul>
+<li>Reportar la media sin la dispersión ni el n.</li>
+<li>Eliminar atípicos sin justificarlo.</li>
+<li>Calcular el CV de variables con media cercana a cero o que pueden ser negativas.</li>
+<li>Mezclar grupos distintos en un solo resumen y ocultar diferencias entre ellos.</li>
+</ul>
+<h3>Lista de verificación antes de entregar un resumen descriptivo</h3>
+<ul>
+<li>Confirmar las unidades y que no haya valores imposibles (pesos negativos, porcentajes mayores que 100).</li>
+<li>Revisar los datos faltantes y decir cómo se trataron.</li>
+<li>Elegir la medida de resumen según la forma de la distribución, no por costumbre.</li>
+<li>Presentar el n junto a cada estadístico, y por grupo cuando haya grupos.</li>
+<li>Acompañar la tabla con un gráfico (histograma o diagrama de caja) para que se vea la forma de los datos.</li>
+</ul>
 <h3>Preguntas frecuentes</h3>
-<details><summary>¿Qué diferencia hay entre varianza y desviación estándar?</summary><p>La desviación estándar es la raíz cuadrada de la varianza. La varianza está en unidades al cuadrado, por eso la desviación estándar es más fácil de interpretar.</p></details>
-<details><summary>¿Cuándo se divide entre n y cuándo entre n − 1?</summary><p>Si los datos son una muestra y se quiere estimar la variabilidad de la población, se divide entre n − 1 (varianza muestral). Si son toda la población, se divide entre n.</p></details>
-<details><summary>¿Qué indica una asimetría positiva?</summary><p>Que la cola derecha de la distribución es más larga: hay unos pocos valores altos que jalan la media por encima de la mediana.</p></details>
-<details><summary>¿Cuántos datos necesito?</summary><p>Puedes calcular con pocos datos, pero con menos de 20 a 30 observaciones las medidas son poco estables y deben interpretarse con prudencia.</p></details>
-<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: noviembre de 2026. Conozca <a href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a href="/fuentes/">fuentes de referencia</a> y la <a href="/politica-editorial/">política editorial</a>.</p>
+<details><summary>¿Por qué la desviación estándar muestral divide por n − 1?</summary><p>Porque la media se estimó con los mismos datos; dividir por n − 1 corrige el sesgo y estima mejor la varianza de la población.</p></details>
+<details><summary>¿Cuándo es mejor la mediana que la media?</summary><p>Cuando hay asimetría marcada o valores extremos, porque la mediana casi no se mueve con ellos.</p></details>
+<details><summary>¿Qué CV se considera aceptable?</summary><p>No hay un límite universal: depende de la variable y del método de medición. Compárelo con valores de referencia de su disciplina.</p></details>
+<details><summary>¿Cómo detecto un valor atípico?</summary><p>Una regla común marca los valores fuera de 1,5 veces el rango intercuartílico desde los cuartiles. Es una alerta para revisar el dato, no una orden de eliminarlo.</p></details>
+<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: diciembre de 2026. Conozca <a style="color:inherit;text-decoration:underline" href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a style="color:inherit;text-decoration:underline" href="/fuentes/">fuentes de referencia</a> y la <a style="color:inherit;text-decoration:underline" href="/politica-editorial/">política editorial</a>.</p>
 </article>
 
 <div class="hp-footer" role="contentinfo">

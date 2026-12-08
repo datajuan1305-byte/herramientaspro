@@ -106,7 +106,7 @@
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuántas corridas necesito?", "acceptedAnswer": {"@type": "Answer", "text": "2ᵏ por réplica. Con k = 3 son 8 corridas; con dos réplicas, 16. La herramienta acepta de 1 a 50 réplicas, de 2 a 6 factores y corridas con distinta cantidad de observaciones; con una sola réplica se usa el método de Lenth."}}, {"@type": "Question", "name": "¿Qué pasa si hay interacción significativa?", "acceptedAnswer": {"@type": "Answer", "text": "Interpreta los efectos principales con cautela: el efecto de un factor cambia según el nivel del otro."}}, {"@type": "Question", "name": "¿Por qué aleatorizar?", "acceptedAnswer": {"@type": "Answer", "text": "Para evitar que factores externos (tiempo, operario) se confundan con los efectos estudiados."}}, {"@type": "Question", "name": "¿Y si necesito más de dos niveles?", "acceptedAnswer": {"@type": "Answer", "text": "Se requieren diseños factoriales generales o de superficie de respuesta, que no cubre esta herramienta."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué es una interacción?", "acceptedAnswer": {"@type": "Answer", "text": "Es la situación en la que el efecto de un factor cambia según el nivel de otro. Se ve como rectas no paralelas en el gráfico de interacción."}}, {"@type": "Question", "name": "¿Cuántas repeticiones necesito?", "acceptedAnswer": {"@type": "Answer", "text": "Las suficientes para estimar el error y detectar el efecto que le interesa; al menos dos por combinación, y más si la variabilidad es alta."}}, {"@type": "Question", "name": "¿Qué significa 2ᵏ?", "acceptedAnswer": {"@type": "Answer", "text": "k factores con dos niveles cada uno. Un 2² tiene 4 combinaciones; un 2³, 8; un 2⁴, 16."}}, {"@type": "Question", "name": "¿Por qué aleatorizar el orden de las corridas?", "acceptedAnswer": {"@type": "Answer", "text": "Para que factores externos que cambian con el tiempo, como la temperatura ambiente o el cansancio del operario, no se confundan con los efectos de interés."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4565099814624986" crossorigin="anonymous"></script>
   <style id="hp-footer-css">
 .hp-footer{margin:2.5rem 0 0;padding:1.5rem 1rem 2rem;border-top:1px solid rgba(128,128,128,.35);text-align:center;font:13px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:inherit;opacity:.9}
@@ -472,25 +472,39 @@ function preguntarFactorial() {
 }
 </script>
 <article class="edu-pro" id="guia-educativa">
-<h2>Diseño factorial 2ᵏ: experimentar con varios factores a la vez</h2>
-<h3>¿Qué es un diseño factorial 2ᵏ?</h3>
-<p>Es un experimento donde se estudian <em>k</em> factores, cada uno en dos niveles (bajo y alto), probando todas las combinaciones: 2ᵏ corridas. Con dos factores son 4 combinaciones; con tres, 8. Permite medir el efecto de cada factor y, sobre todo, sus <strong>interacciones</strong>.</p>
-<h3>Efectos principales e interacciones</h3>
-<p>El <strong>efecto principal</strong> de un factor es el cambio promedio en la respuesta al pasar de su nivel bajo al alto. Hay <strong>interacción</strong> cuando el efecto de un factor depende del nivel de otro. Probar un factor a la vez oculta las interacciones; el diseño factorial las revela y usa los datos de forma más eficiente.</p>
-<h3>Qué entrega la herramienta</h3>
-<p>Efectos de cada factor e interacción, sumas de cuadrados, contribución porcentual y análisis de varianza cuando hay réplicas. Con réplicas se estima el error experimental y se pueden probar los efectos; sin ellas, se recomienda apoyarse en gráficos de efectos y en el principio de dispersión de efectos.</p>
-<h3>Buenas prácticas</h3>
-<p>Aleatoriza el orden de las corridas, incluye réplicas siempre que puedas y define niveles lo bastante separados como para producir un cambio medible. Los efectos grandes sobre la respuesta señalan los factores a controlar.</p>
-<div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo resuelto</h3><p>Un diseño 2² mide el rendimiento con las combinaciones (1) = 20, a = 30, b = 25 y ab = 45. El efecto del factor A es (a + ab − b − (1))/2 = (30 + 45 − 25 − 20)/2 = 15; el de B, (b + ab − a − (1))/2 = 10; y la interacción AB, (ab + (1) − a − b)/2 = 5. Ambos factores aumentan el rendimiento y, además, su efecto combinado es mayor que la suma de los individuales (hay una interacción positiva).</p></div>
-<h3>Errores frecuentes y buenas prácticas</h3>
-<ul><li><strong>Aleatorice el orden de las corridas.</strong> Así evita que factores no controlados (cansancio, temperatura, lote de materia prima) se confundan con los efectos.</li><li><strong>Réplicas.</strong> Sin repeticiones no se puede estimar el error experimental; con una sola corrida por tratamiento, las pruebas de significancia son limitadas.</li><li><strong>Elija niveles amplios pero realistas.</strong> Niveles muy cercanos ocultan los efectos; niveles extremos pueden salirse de la región de operación.</li><li><strong>Interprete las interacciones antes que los efectos principales.</strong> Si hay interacción importante, el efecto de un factor depende del nivel del otro.</li><li><strong>Confirme.</strong> Antes de adoptar las condiciones óptimas, haga una corrida de confirmación.</li></ul>
+<h2>Diseño factorial 2²: efectos e interacción en la práctica</h2>
+<h3>Por qué un diseño factorial</h3>
+<p>Cambiar un factor a la vez es lento y no detecta interacciones. Un diseño factorial varía los factores <strong>simultáneamente</strong> y permite estimar el efecto de cada uno y cómo se combinan, con el mismo número de corridas. Un diseño 2ᵏ tiene k factores con dos niveles cada uno y por tanto 2ᵏ combinaciones.</p>
+<h3>Ejemplo aplicado: acidez en una fermentación</h3>
+<p>Se evaluó el efecto de la temperatura (25 y 30 °C) y del tiempo (24 y 48 h) sobre la acidez titulable (g/L, valores ilustrativos), con tres repeticiones por combinación. Medias de las celdas: 25 °C/24 h = 3,2; 30 °C/24 h = 4,0; 25 °C/48 h = 3,7; 30 °C/48 h = 5,3.</p>
+<ul>
+<li><strong>Efecto principal de la temperatura:</strong> +1,20 g/L (F = 432; p &lt; 0,001).</li>
+<li><strong>Efecto principal del tiempo:</strong> +0,90 g/L (F = 243; p &lt; 0,001).</li>
+<li><strong>Interacción temperatura × tiempo:</strong> F = 48; p = 0,0001.</li>
+<li>El cuadrado medio del error es 0,01 con 8 grados de libertad.</li>
+</ul>
+<p>Como la interacción es significativa, <strong>los efectos principales no cuentan toda la historia</strong>: subir la temperatura aumenta la acidez en 0,8 g/L a las 24 h, pero en 1,6 g/L a las 48 h. El efecto de un factor depende del nivel del otro, y por eso la recomendación debe darse por combinación, no por factor.</p>
+<h3>Errores frecuentes en la práctica</h3>
+<ul>
+<li>Interpretar los efectos principales ignorando una interacción significativa.</li>
+<li>Diseñar sin repeticiones y no poder estimar el error experimental.</li>
+<li>No aleatorizar el orden de las corridas, lo que confunde los factores con el tiempo o el operario.</li>
+<li>Extender las conclusiones a niveles fuera del rango probado.</li>
+</ul>
+<h3>Lista de verificación para planear un experimento factorial</h3>
+<ul>
+<li>Definir la respuesta y el efecto mínimo que importa en la práctica.</li>
+<li>Escoger niveles de los factores suficientemente separados, pero dentro de un rango seguro y realista.</li>
+<li>Planear repeticiones verdaderas y aleatorizar el orden de las corridas.</li>
+<li>Registrar los factores no controlados (operario, lote, día) para poder revisar si afectaron.</li>
+<li>Verificar normalidad y varianza constante de los residuos antes de interpretar el ANOVA.</li>
+</ul>
 <h3>Preguntas frecuentes</h3>
-<details><summary>¿Cuántas corridas necesito?</summary><p>2ᵏ por réplica. Con k = 3 son 8 corridas; con dos réplicas, 16. La herramienta acepta de 1 a 50 réplicas, de 2 a 6 factores y corridas con distinta cantidad de observaciones. Con una sola réplica se usa el método de Lenth, que es una guía exploratoria.</p></details>
-<details><summary>¿Qué hago si me faltan datos en alguna corrida o tengo pocas réplicas?</summary><p>Escribe solo las observaciones que tienes; mientras cada corrida tenga al menos una, el análisis se ajusta por mínimos cuadrados (sumas de cuadrados tipo III). Si todas tienen una única observación, no hay error puro y se analizan los efectos con el gráfico normal y el método de Lenth.</p></details>
-<details><summary>¿Qué pasa si hay interacción significativa?</summary><p>Interpreta los efectos principales con cautela: el efecto de un factor cambia según el nivel del otro.</p></details>
-<details><summary>¿Por qué aleatorizar?</summary><p>Para evitar que factores externos (tiempo, operario) se confundan con los efectos estudiados.</p></details>
-<details><summary>¿Y si necesito más de dos niveles?</summary><p>Se requieren diseños factoriales generales o de superficie de respuesta, que no cubre esta herramienta.</p></details>
-<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: noviembre de 2026. Conozca <a href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a href="/fuentes/">fuentes de referencia</a> y la <a href="/politica-editorial/">política editorial</a>.</p>
+<details><summary>¿Qué es una interacción?</summary><p>Es la situación en la que el efecto de un factor cambia según el nivel de otro. Se ve como rectas no paralelas en el gráfico de interacción.</p></details>
+<details><summary>¿Cuántas repeticiones necesito?</summary><p>Las suficientes para estimar el error y detectar el efecto que le interesa; al menos dos por combinación, y más si la variabilidad es alta.</p></details>
+<details><summary>¿Qué significa 2ᵏ?</summary><p>k factores con dos niveles cada uno. Un 2² tiene 4 combinaciones; un 2³, 8; un 2⁴, 16.</p></details>
+<details><summary>¿Por qué aleatorizar el orden de las corridas?</summary><p>Para que factores externos que cambian con el tiempo, como la temperatura ambiente o el cansancio del operario, no se confundan con los efectos de interés.</p></details>
+<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: diciembre de 2026. Conozca <a style="color:inherit;text-decoration:underline" href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a style="color:inherit;text-decoration:underline" href="/fuentes/">fuentes de referencia</a> y la <a style="color:inherit;text-decoration:underline" href="/politica-editorial/">política editorial</a>.</p>
 </article>
 
 <div class="hp-footer" role="contentinfo">

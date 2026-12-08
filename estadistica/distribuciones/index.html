@@ -140,7 +140,7 @@
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo sé qué distribución usar?", "acceptedAnswer": {"@type": "Answer", "text": "Pregúntate qué mide la variable: conteo de éxitos en ensayos fijos (binomial), eventos por unidad de tiempo (Poisson), mediciones continuas simétricas (normal) o tiempos de espera (exponencial)."}}, {"@type": "Question", "name": "¿Qué significa P(X ≤ x)?", "acceptedAnswer": {"@type": "Answer", "text": "Es la probabilidad acumulada: la probabilidad de que la variable sea menor o igual al valor x."}}, {"@type": "Question", "name": "¿La densidad de una continua puede ser mayor que 1?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La densidad no es una probabilidad; lo que no puede superar 1 es el área total bajo la curva."}}, {"@type": "Question", "name": "¿Cuándo se aproxima una binomial con una normal?", "acceptedAnswer": {"@type": "Answer", "text": "Cuando n es grande y p no está cerca de 0 ni de 1; una regla común es n·p ≥ 5 y n·(1 − p) ≥ 5."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuándo uso Poisson en lugar de binomial?", "acceptedAnswer": {"@type": "Answer", "text": "Binomial cuando hay un número fijo de ensayos (n) y cuenta éxitos; Poisson cuando cuenta eventos en un intervalo sin un máximo claro."}}, {"@type": "Question", "name": "¿Cuándo puedo aproximar una binomial con la normal?", "acceptedAnswer": {"@type": "Answer", "text": "Como regla práctica, cuando n·p y n·(1−p) son al menos 10. Con valores menores la aproximación es pobre y conviene usar la binomial exacta."}}, {"@type": "Question", "name": "¿Qué es el valor z?", "acceptedAnswer": {"@type": "Answer", "text": "Es el número de desviaciones estándar que un valor se aleja de la media: z = (x − μ)/σ. Permite usar una sola tabla para cualquier normal."}}, {"@type": "Question", "name": "¿Cómo sé si mis datos siguen una normal?", "acceptedAnswer": {"@type": "Answer", "text": "Combine un histograma, un gráfico cuantil-cuantil y una prueba como Shapiro-Wilk. Con pocos datos, ninguna prueba es concluyente por sí sola."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4565099814624986" crossorigin="anonymous"></script>
   <style id="hp-footer-css">
 .hp-footer{margin:2.5rem 0 0;padding:1.5rem 1rem 2rem;border-top:1px solid rgba(128,128,128,.35);text-align:center;font:13px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:inherit;opacity:.9}
@@ -567,24 +567,38 @@ function buscarValorCritico() {
 }
 </script>
 <article class="edu-pro" id="guia-educativa">
-<h2>Distribuciones de probabilidad: el lenguaje de la incertidumbre</h2>
-<h3>¿Qué es una distribución de probabilidad?</h3>
-<p>Una distribución describe cómo se reparte la probabilidad entre los posibles valores de una variable aleatoria. Si la variable toma valores contables (número de defectos, de llamadas, de aciertos) se habla de distribución <strong>discreta</strong>; si toma cualquier valor en un intervalo (tiempo, peso, temperatura) es <strong>continua</strong>.</p>
-<h3>Las distribuciones más usadas</h3>
-<ul><li><strong>Binomial:</strong> número de éxitos en n ensayos independientes con probabilidad p constante.</li><li><strong>Poisson:</strong> conteo de eventos raros en un intervalo de tiempo o espacio.</li><li><strong>Normal:</strong> la campana simétrica que modela errores de medición y muchos fenómenos naturales.</li><li><strong>Exponencial:</strong> tiempo hasta el siguiente evento en un proceso de Poisson.</li><li><strong>t de Student, ji-cuadrado y F:</strong> base de los intervalos de confianza y las pruebas de hipótesis.</li></ul>
-<h3>Función de probabilidad, densidad y acumulada</h3>
-<p>En variables discretas, la <em>función de masa</em> da P(X = x). En continuas, la <em>densidad</em> no es una probabilidad: la probabilidad es el área bajo la curva. La <em>función acumulada</em> F(x) = P(X ≤ x) permite calcular cualquier probabilidad de un intervalo restando acumuladas. Los <em>cuantiles</em> hacen el camino inverso: dado un porcentaje, encuentran el valor.</p>
-<h3>Cómo usar la calculadora</h3>
-<p>Elige la distribución en el panel lateral, ingresa sus parámetros y el valor o intervalo que te interesa. Obtendrás la probabilidad, los estadísticos (media, varianza) y la gráfica con el área sombreada. Es útil para verificar ejercicios de clase y para entender cómo cambian la forma y la probabilidad al variar los parámetros.</p>
-<div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo resuelto</h3><p>Una prueba tiene 10 preguntas de verdadero/falso y alguien responde al azar. El número de aciertos es binomial con n = 10 y p = 0,5. La probabilidad de acertar exactamente 6 es P(X = 6) = 0,2051 y la de acertar 6 o menos, P(X ≤ 6) = 0,8281. En otro caso, si una línea recibe en promedio 3 llamadas por minuto, el número de llamadas es Poisson con λ = 3 y P(X = 2) = 0,2240. Ingresa esos parámetros y verifica.</p></div>
-<h3>Errores frecuentes y buenas prácticas</h3>
-<ul><li><strong>Elegir la distribución por el tipo de variable.</strong> Conteos de éxitos en ensayos fijos sugieren binomial; eventos por unidad de tiempo, Poisson; mediciones continuas simétricas, normal.</li><li><strong>Parámetros.</strong> Confirme si el parámetro de dispersión es la varianza o la desviación estándar; confundirlos es un error frecuente.</li><li><strong>Discreta versus continua.</strong> En distribuciones discretas P(X ≤ k) y P(X &lt; k) son distintas; en continuas, coinciden.</li><li><strong>Ajuste.</strong> Antes de asumir que sus datos siguen una distribución, compare un histograma con la curva teórica.</li></ul>
+<h2>Distribuciones de probabilidad en problemas reales</h2>
+<h3>Qué distribución elegir según el problema</h3>
+<ul>
+<li><strong>Normal:</strong> medidas continuas y simétricas alrededor de un valor típico (resistencias, pesos, tiempos de proceso).</li>
+<li><strong>Binomial:</strong> número de éxitos en n ensayos independientes con la misma probabilidad (semillas que germinan, piezas defectuosas en un lote).</li>
+<li><strong>Poisson:</strong> número de eventos en un intervalo de tiempo o espacio (fallas por día, llamadas por hora, defectos por metro).</li>
+</ul>
+<h3>Tres ejemplos resueltos (datos ilustrativos)</h3>
+<p><strong>1. Normal.</strong> La resistencia a compresión de un concreto tiene media 28 MPa y desviación 3 MPa. La probabilidad de que una muestra quede por debajo de 24 MPa es <strong>0,0912</strong> (z = −1,33); la de superar 25 MPa es 0,841; y el valor que deja el 10 % inferior de las muestras es 24,16 MPa. Este cálculo ilustra el método y no sustituye la verificación que exija la norma técnica aplicable.</p>
+<p><strong>2. Binomial.</strong> En un lote de 20 semillas con germinación de 90 %, el número esperado de plántulas es 18 (desviación 1,34). La probabilidad de que germinen 18 o más es <strong>0,677</strong> y la de que germinen las 20 es 0,122.</p>
+<p><strong>3. Poisson.</strong> Un equipo falla en promedio 2,4 veces por día. La probabilidad de un día sin fallas es <strong>0,0907</strong> y la de cinco o más fallas es 0,0959.</p>
+<h3>Errores frecuentes en la práctica</h3>
+<ul>
+<li>Aplicar la normal a conteos pequeños o a variables acotadas y muy asimétricas.</li>
+<li>Usar la binomial cuando los ensayos no son independientes (por ejemplo, plantas contagiadas entre sí).</li>
+<li>Confundir P(X ≤ x) con P(X &lt; x) en variables discretas; en las continuas son iguales.</li>
+<li>Suponer normalidad sin mirar un histograma o un gráfico cuantil-cuantil.</li>
+</ul>
+<h3>Lista de verificación al modelar con una distribución</h3>
+<ul>
+<li>Identificar si la variable es discreta (conteos) o continua (medidas).</li>
+<li>Comprobar los supuestos: independencia de los ensayos, tasa constante o simetría aproximada.</li>
+<li>Comparar los datos reales con la distribución elegida mediante un histograma superpuesto.</li>
+<li>Calcular probabilidades de cola con el parámetro estimado y, si hace falta, un intervalo de incertidumbre.</li>
+<li>Documentar el origen de los parámetros (media, desviación, tasa) usados en el cálculo.</li>
+</ul>
 <h3>Preguntas frecuentes</h3>
-<details><summary>¿Cómo sé qué distribución usar?</summary><p>Pregúntate qué mide la variable: conteo de éxitos en ensayos fijos (binomial), eventos por unidad de tiempo (Poisson), mediciones continuas simétricas (normal) o tiempos de espera (exponencial).</p></details>
-<details><summary>¿Qué significa P(X ≤ x)?</summary><p>Es la probabilidad acumulada: la probabilidad de que la variable sea menor o igual al valor x.</p></details>
-<details><summary>¿La densidad de una continua puede ser mayor que 1?</summary><p>Sí. La densidad no es una probabilidad; lo que no puede superar 1 es el área total bajo la curva.</p></details>
-<details><summary>¿Cuándo se aproxima una binomial con una normal?</summary><p>Cuando n es grande y p no está cerca de 0 ni de 1; una regla común es n·p ≥ 5 y n·(1 − p) ≥ 5.</p></details>
-<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: noviembre de 2026. Conozca <a href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a href="/fuentes/">fuentes de referencia</a> y la <a href="/politica-editorial/">política editorial</a>.</p>
+<details><summary>¿Cuándo uso Poisson en lugar de binomial?</summary><p>Binomial cuando hay un número fijo de ensayos (n) y cuenta éxitos; Poisson cuando cuenta eventos en un intervalo sin un máximo claro.</p></details>
+<details><summary>¿Cuándo puedo aproximar una binomial con la normal?</summary><p>Como regla práctica, cuando n·p y n·(1−p) son al menos 10. Con valores menores la aproximación es pobre y conviene usar la binomial exacta.</p></details>
+<details><summary>¿Qué es el valor z?</summary><p>Es el número de desviaciones estándar que un valor se aleja de la media: z = (x − μ)/σ. Permite usar una sola tabla para cualquier normal.</p></details>
+<details><summary>¿Cómo sé si mis datos siguen una normal?</summary><p>Combine un histograma, un gráfico cuantil-cuantil y una prueba como Shapiro-Wilk. Con pocos datos, ninguna prueba es concluyente por sí sola.</p></details>
+<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: diciembre de 2026. Conozca <a style="color:inherit;text-decoration:underline" href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a style="color:inherit;text-decoration:underline" href="/fuentes/">fuentes de referencia</a> y la <a style="color:inherit;text-decoration:underline" href="/politica-editorial/">política editorial</a>.</p>
 </article>
 
 <div class="hp-footer" role="contentinfo">

@@ -120,7 +120,7 @@
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuál es la diferencia entre permutación y combinación?", "acceptedAnswer": {"@type": "Answer", "text": "En la permutación importa el orden (podios, claves); en la combinación no (comités, manos de cartas)."}}, {"@type": "Question", "name": "¿Qué significa que dos eventos sean independientes?", "acceptedAnswer": {"@type": "Answer", "text": "Que P(A∩B) = P(A)·P(B); la ocurrencia de uno no modifica la probabilidad del otro."}}, {"@type": "Question", "name": "¿Eventos mutuamente excluyentes son independientes?", "acceptedAnswer": {"@type": "Answer", "text": "No. Si son excluyentes y tienen probabilidad positiva, saber que uno ocurrió implica que el otro no, así que son dependientes."}}, {"@type": "Question", "name": "¿Para qué sirve Bayes en la práctica?", "acceptedAnswer": {"@type": "Answer", "text": "Para calcular, por ejemplo, la probabilidad de tener una enfermedad dado un resultado positivo, combinando la prevalencia con la sensibilidad y especificidad de la prueba."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué diferencia hay entre eventos excluyentes e independientes?", "acceptedAnswer": {"@type": "Answer", "text": "Excluyentes no pueden ocurrir a la vez; independientes no se influyen entre sí. Dos eventos con probabilidad positiva que son excluyentes nunca son independientes."}}, {"@type": "Question", "name": "¿Qué es la probabilidad condicional?", "acceptedAnswer": {"@type": "Answer", "text": "Es la probabilidad de un evento sabiendo que otro ya ocurrió: P(A | B) = P(A y B) / P(B)."}}, {"@type": "Question", "name": "¿Por qué el valor predictivo cambia con la prevalencia?", "acceptedAnswer": {"@type": "Answer", "text": "Porque la proporción de falsos positivos entre todos los positivos depende de cuántos sanos y cuántos enfermos haya en la población examinada."}}, {"@type": "Question", "name": "¿Qué es el teorema de Bayes?", "acceptedAnswer": {"@type": "Answer", "text": "Es la regla que invierte una probabilidad condicional: permite pasar de P(resultado | enfermedad) a P(enfermedad | resultado) usando la prevalencia."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4565099814624986" crossorigin="anonymous"></script>
   <style id="hp-footer-css">
 .hp-footer{margin:2.5rem 0 0;padding:1.5rem 1rem 2rem;border-top:1px solid rgba(128,128,128,.35);text-align:center;font:13px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:inherit;opacity:.9}
@@ -535,24 +535,40 @@ function preguntar() {
 }
 </script>
 <article class="edu-pro" id="guia-educativa">
-<h2>Fundamentos de probabilidad y combinatoria</h2>
-<h3>La probabilidad como medida de incertidumbre</h3>
-<p>La probabilidad de un evento es un número entre 0 y 1 que mide qué tan posible es que ocurra. Si todos los resultados son igualmente probables, se calcula como casos favorables ÷ casos posibles. Sus reglas básicas: la probabilidad del espacio muestral es 1, y la de la unión de eventos disjuntos es la suma de sus probabilidades.</p>
-<h3>Combinatoria: contar sin enumerar</h3>
-<ul><li><strong>Factorial (n!):</strong> formas de ordenar n elementos distintos.</li><li><strong>Permutaciones:</strong> arreglos donde el orden importa, nPr = n!/(n−r)!.</li><li><strong>Combinaciones:</strong> selecciones donde el orden no importa, nCr = n!/(r!(n−r)!).</li></ul><p>La pregunta clave: ¿cambia el resultado si cambio el orden? Si sí, permutación; si no, combinación.</p>
-<h3>Probabilidad condicional y teorema de Bayes</h3>
-<p>P(A|B) es la probabilidad de A sabiendo que B ocurrió: P(A∩B)/P(B). Dos eventos son <strong>independientes</strong> si saber que uno ocurrió no cambia la probabilidad del otro. El <strong>teorema de Bayes</strong> permite invertir condicionales y actualizar creencias con nueva evidencia: es la base de pruebas diagnósticas, filtros de correo y muchos modelos de decisión.</p>
-<h3>Cómo usar la herramienta</h3>
-<p>Selecciona el módulo (combinatoria, probabilidad de eventos, condicional o Bayes), ingresa los datos y obtén el resultado con el procedimiento. Recomendamos resolver primero a mano y usar la calculadora para verificar.</p>
-<div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo resuelto</h3><p>De un grupo de 10 personas se elige un comité de 3: hay C(10,3) = 120 comités posibles (el orden no importa); pero si se asignan presidente, secretario y tesorero, hay P(10,3) = 720 formas. Con Bayes: una enfermedad tiene prevalencia de 1 %, la prueba detecta al 95 % de los enfermos (sensibilidad) y da negativo en el 90 % de los sanos (especificidad). Si el resultado es positivo, la probabilidad de estar enfermo es 0,0095/(0,0095 + 0,099) ≈ 8,8 %: con una enfermedad poco frecuente, la mayoría de los positivos son falsos positivos.</p></div>
-<h3>Errores frecuentes y buenas prácticas</h3>
-<ul><li><strong>Confundir permutaciones y combinaciones.</strong> Si el orden importa, son permutaciones; si no, combinaciones. Pregúntese: ¿cambiar el orden produce un resultado distinto?</li><li><strong>Sucesos independientes y excluyentes no son lo mismo.</strong> Dos sucesos excluyentes con probabilidad positiva son dependientes, porque si ocurre uno el otro no puede ocurrir.</li><li><strong>Falacia de la tasa base.</strong> En Bayes, ignorar la prevalencia lleva a sobreestimar la probabilidad tras una prueba positiva.</li><li><strong>Verifique que sumen 1.</strong> Las probabilidades de todos los resultados posibles deben sumar 1; es la comprobación más rápida de un planteamiento.</li></ul>
+<h2>Fundamentos de probabilidad aplicados a decisiones</h2>
+<h3>Dónde aparece la probabilidad en el trabajo profesional</h3>
+<p>Desde interpretar una prueba diagnóstica hasta calcular la confiabilidad de un sistema, las reglas de probabilidad condicionan decisiones concretas en salud, ingeniería y control de calidad.</p>
+<h3>Ejemplo 1: ¿qué tan confiable es un resultado positivo?</h3>
+<p>Una prueba de tamizaje tiene sensibilidad de 95 % y especificidad de 90 %, y la enfermedad afecta al 2 % de la población (valores ilustrativos). Por el teorema de Bayes:</p>
+<ul>
+<li>Probabilidad de dar positivo: 0,95·0,02 + 0,10·0,98 = <strong>0,117</strong>.</li>
+<li>Valor predictivo positivo: 0,019 / 0,117 = <strong>0,162</strong>. Solo 16 de cada 100 positivos están realmente enfermos.</li>
+<li>Valor predictivo negativo: <strong>0,9989</strong>.</li>
+</ul>
+<p>El resultado sorprende, pero es correcto: cuando la enfermedad es rara, hay muchos más sanos que enfermos y, aun con poca tasa de falsos positivos, estos superan a los verdaderos. Si la prevalencia fuera 20 %, el valor predictivo positivo subiría a 0,704. Por eso el valor predictivo <strong>depende de la prevalencia</strong> de cada población.</p>
+<h3>Ejemplo 2: confiabilidad de un sistema</h3>
+<p>Tres componentes en serie con confiabilidades de 0,98; 0,95 y 0,99 (independientes) funcionan juntos con probabilidad 0,98·0,95·0,99 = <strong>0,922</strong>: la cadena es menos confiable que su eslabón más débil. Con dos bombas redundantes en paralelo, cada una con 0,90, el sistema falla solo si fallan ambas: 1 − 0,10² = <strong>0,99</strong>.</p>
+<h3>Errores frecuentes en la práctica</h3>
+<ul>
+<li>Confundir P(A | B) con P(B | A), el error clásico en la interpretación de pruebas diagnósticas.</li>
+<li>Multiplicar probabilidades de eventos que no son independientes.</li>
+<li>Confundir eventos mutuamente excluyentes con eventos independientes.</li>
+<li>Ignorar la probabilidad previa (prevalencia) al interpretar un resultado.</li>
+</ul>
+<h3>Lista de verificación para plantear un problema de probabilidad</h3>
+<ul>
+<li>Definir con precisión el evento y el espacio de resultados antes de operar.</li>
+<li>Decidir si los eventos son independientes y justificarlo con el contexto, no con la comodidad del cálculo.</li>
+<li>Verificar que las probabilidades de un conjunto completo de resultados sumen 1.</li>
+<li>Comprobar el resultado con una simulación o con un caso extremo cuando sea posible.</li>
+<li>Expresar el resultado en frecuencias ("16 de cada 100") para comunicarlo mejor.</li>
+</ul>
 <h3>Preguntas frecuentes</h3>
-<details><summary>¿Cuál es la diferencia entre permutación y combinación?</summary><p>En la permutación importa el orden (podios, claves); en la combinación no (comités, manos de cartas).</p></details>
-<details><summary>¿Qué significa que dos eventos sean independientes?</summary><p>Que P(A∩B) = P(A)·P(B); la ocurrencia de uno no modifica la probabilidad del otro.</p></details>
-<details><summary>¿Eventos mutuamente excluyentes son independientes?</summary><p>No. Si son excluyentes y tienen probabilidad positiva, saber que uno ocurrió implica que el otro no, así que son dependientes.</p></details>
-<details><summary>¿Para qué sirve Bayes en la práctica?</summary><p>Para calcular, por ejemplo, la probabilidad de tener una enfermedad dado un resultado positivo, combinando la prevalencia con la sensibilidad y especificidad de la prueba.</p></details>
-<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: noviembre de 2026. Conozca <a href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a href="/fuentes/">fuentes de referencia</a> y la <a href="/politica-editorial/">política editorial</a>.</p>
+<details><summary>¿Qué diferencia hay entre eventos excluyentes e independientes?</summary><p>Excluyentes no pueden ocurrir a la vez; independientes no se influyen entre sí. Dos eventos con probabilidad positiva que son excluyentes nunca son independientes.</p></details>
+<details><summary>¿Qué es la probabilidad condicional?</summary><p>Es la probabilidad de un evento sabiendo que otro ya ocurrió: P(A | B) = P(A y B) / P(B).</p></details>
+<details><summary>¿Por qué el valor predictivo cambia con la prevalencia?</summary><p>Porque la proporción de falsos positivos entre todos los positivos depende de cuántos sanos y cuántos enfermos haya en la población examinada.</p></details>
+<details><summary>¿Qué es el teorema de Bayes?</summary><p>Es la regla que invierte una probabilidad condicional: permite pasar de P(resultado | enfermedad) a P(enfermedad | resultado) usando la prevalencia.</p></details>
+<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: diciembre de 2026. Conozca <a style="color:inherit;text-decoration:underline" href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a style="color:inherit;text-decoration:underline" href="/fuentes/">fuentes de referencia</a> y la <a style="color:inherit;text-decoration:underline" href="/politica-editorial/">política editorial</a>.</p>
 </article>
 
 <div class="hp-footer" role="contentinfo">

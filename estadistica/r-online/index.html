@@ -74,7 +74,7 @@
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Necesito instalar algo?", "acceptedAnswer": {"@type": "Answer", "text": "No. Solo un navegador moderno y conexión a internet para la primera carga."}}, {"@type": "Question", "name": "¿Se guardan mis datos?", "acceptedAnswer": {"@type": "Answer", "text": "El código se ejecuta en tu navegador; no se envían a nuestros servidores. Guarda tu script por tu cuenta si quieres conservarlo."}}, {"@type": "Question", "name": "¿Puedo usar cualquier paquete de R?", "acceptedAnswer": {"@type": "Answer", "text": "No todos; WebR ofrece un conjunto de paquetes compatibles con el navegador."}}, {"@type": "Question", "name": "¿Sirve para aprender?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: es ideal para practicar lo visto en clase y contrastar resultados con las calculadoras."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Necesito instalar R para usar esta herramienta?", "acceptedAnswer": {"@type": "Answer", "text": "No. El código se ejecuta en el navegador; solo necesitas conexión a internet para la primera carga."}}, {"@type": "Question", "name": "¿Por qué la primera carga tarda más?", "acceptedAnswer": {"@type": "Answer", "text": "Porque el navegador descarga el motor de R una vez; después queda en caché y las siguientes cargas son más rápidas."}}, {"@type": "Question", "name": "¿Puedo usar cualquier paquete de R?", "acceptedAnswer": {"@type": "Answer", "text": "No todos. Están disponibles los paquetes compilados para webR; si necesitas uno que no esté, usa R en tu computador."}}, {"@type": "Question", "name": "¿Cómo verifico un resultado de las otras herramientas?", "acceptedAnswer": {"@type": "Answer", "text": "Repite el cálculo con las funciones base de R (t.test, lm, aov, cor.test) y compara; deben coincidir salvo redondeo."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4565099814624986" crossorigin="anonymous"></script>
   <style id="hp-footer-css">
 .hp-footer{margin:2.5rem 0 0;padding:1.5rem 1rem 2rem;border-top:1px solid rgba(128,128,128,.35);text-align:center;font:13px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:inherit;opacity:.9}
@@ -118,26 +118,44 @@ function copiarScript(id) {
 }
 </script>
 <article class="edu-pro" id="guia-educativa">
-<h2>R en línea: programar estadística sin instalar nada</h2>
-<h3>¿Qué es R y por qué se usa?</h3>
-<p>R es un lenguaje de programación gratuito y de código abierto, creado para el análisis estadístico y la visualización de datos. Es estándar en universidades, investigación y ciencia de datos. Esta herramienta lo ejecuta directamente en tu navegador gracias a <strong>WebR</strong>, una versión de R compilada para la web.</p>
-<h3>Ventajas de usarlo en el navegador</h3>
-<ul><li>No requiere instalar R ni RStudio.</li><li>Funciona desde cualquier computador, también en aulas con restricciones.</li><li>Tus datos se procesan en tu propio equipo, no en un servidor.</li></ul>
-<h3>Ideas para empezar</h3>
-<p>Prueba <code>x &lt;- c(12, 15, 18, 14, 20)</code> y luego <code>summary(x)</code>, <code>mean(x)</code> o <code>sd(x)</code>. Para comparar con las calculadoras de este sitio, ejecuta <code>t.test()</code>, <code>cor.test()</code> o <code>lm()</code> con los mismos datos y verifica que los resultados coinciden. Es una buena manera de aprender la sintaxis a partir de ejercicios que ya conoces.</p>
-<h3>Limitaciones</h3>
-<p>La primera carga puede tardar unos segundos y algunos paquetes no están disponibles en WebR. Para proyectos grandes conviene instalar R y RStudio en tu equipo.</p>
-<div class="ejemplo"><h3 style="margin-top:.6rem">Ejercicio sugerido</h3><p>Reproduce el ANOVA del ejemplo de la calculadora: <code>grupo &lt;- factor(rep(c("A","B","C"), each = 3))</code>, <code>y &lt;- c(5,6,7,8,9,10,11,12,13)</code> y luego <code>summary(aov(y ~ grupo))</code>. Debes obtener F = 27 con 2 y 6 grados de libertad. Prueba también <code>cor.test(c(1,2,3,4,5), c(2,4,5,4,5))</code> y compara con r = 0,775.</p></div>
-<h3>Errores frecuentes y buenas prácticas</h3>
-<p>El error más común al empezar con R es copiar código sin entenderlo. Ejecute cada línea por separado y observe qué devuelve antes de pasar a la siguiente. Revise siempre los nombres de las variables (R distingue mayúsculas de minúsculas), el separador decimal al importar datos y los valores faltantes (<code>NA</code>), que pueden hacer que funciones como <code>mean()</code> devuelvan <code>NA</code> si no se usa <code>na.rm = TRUE</code>.</p><p>Como buena práctica, guarde su código en un archivo de texto, comente lo que hace cada bloque y fije una semilla con <code>set.seed()</code> cuando use números aleatorios, para que otra persona pueda reproducir su resultado. El entorno en el navegador sirve para aprender y probar ideas; para proyectos grandes conviene instalar R y RStudio en su equipo.</p>
-<h3>Del navegador al análisis propio</h3>
-<p>Cuando domine los comandos básicos, el siguiente paso es analizar sus propios datos: cárguelos desde un archivo CSV, revise su estructura con <code>str()</code> y <code>summary()</code>, haga gráficos exploratorios con <code>hist()</code> y <code>boxplot()</code> y luego aplique las pruebas que necesite (<code>t.test()</code>, <code>cor.test()</code>, <code>lm()</code>, <code>aov()</code>). Cada función de R tiene documentación: escribir <code>?t.test</code> abre su ayuda con ejemplos. Practique con conjuntos de datos que incluye R, como <code>mtcars</code> o <code>iris</code>, antes de usar datos reales, para comprobar que entiende lo que hace cada comando.</p>
+<h2>R en el navegador: guía práctica para profesionales</h2>
+<h3>Cuándo conviene usar R en línea</h3>
+<p>R en línea ejecuta el código directamente en tu navegador, sin instalar nada. Es útil para un análisis rápido en un computador ajeno, para enseñar o aprender R en clase y para contrastar el resultado de una herramienta con el de un script reproducible.</p>
+<h3>Ejemplo: una prueba t y una regresión en tres líneas</h3>
+<p>Con los datos de humedad de un lote de café (valores ilustrativos) puedes escribir:</p>
+<pre style="display:block;background:rgba(127,127,127,.16);padding:.8rem 1rem;border-radius:8px;overflow-x:auto;white-space:pre;font-size:13px;line-height:1.55;margin:.6rem 0"><code style="background:none;padding:0;font-size:inherit">h &lt;- c(11.2, 11.8, 12.4, 11.5, 12.9, 11.6, 11.9, 12.2, 11.4, 11.7)
+t.test(h, mu = 12)</code></pre>
+<p>La salida debe mostrar <strong>t = −0,8638; gl = 9; p = 0,4101</strong> y un intervalo de confianza de 95 % de 11,49 a 12,23, con media muestral 11,86.</p>
+<pre style="display:block;background:rgba(127,127,127,.16);padding:.8rem 1rem;border-radius:8px;overflow-x:auto;white-space:pre;font-size:13px;line-height:1.55;margin:.6rem 0"><code style="background:none;padding:0;font-size:inherit">N &lt;- c(0, 20, 40, 60, 80, 100, 120, 140)
+Y &lt;- c(3.1, 3.8, 4.2, 4.9, 5.1, 5.6, 5.7, 5.9)
+summary(lm(Y ~ N))</code></pre>
+<p>Los coeficientes deben ser <strong>3,3917</strong> (intercepto) y <strong>0,0199</strong> (pendiente), con R² = 0,953. Si coinciden con lo que calcula la herramienta de regresión, el resultado está verificado por dos vías.</p>
+<h3>Buenas prácticas</h3>
+<ul>
+<li>Guarda el script: un análisis reproducible vale más que uno hecho con clics.</li>
+<li>Escribe el decimal con punto dentro del código R (11.2, no 11,2).</li>
+<li>Comenta cada paso para que otra persona pueda repetirlo.</li>
+</ul>
+<h3>Límites que conviene conocer</h3>
+<ul>
+<li>El motor de R se descarga al primer uso, por lo que la carga inicial puede tardar.</li>
+<li>Los paquetes disponibles dependen del repositorio de webR; no todos los de CRAN están.</li>
+<li>Para bases de datos grandes o análisis largos, un R instalado localmente es más adecuado.</li>
+</ul>
+<h3>Lista de verificación para un script reproducible</h3>
+<ul>
+<li>Declarar los datos al inicio del script, con nombres de variable claros.</li>
+<li>Usar funciones base (t.test, lm, aov, cor.test) cuando sea posible: son estándar y verificables.</li>
+<li>Revisar la salida completa, no solo el valor p: estimaciones, intervalos y grados de libertad.</li>
+<li>Anotar la versión de R y la fecha del análisis junto con el script.</li>
+<li>Guardar el código en un archivo de texto para repetir el análisis más adelante.</li>
+</ul>
 <h3>Preguntas frecuentes</h3>
-<details><summary>¿Necesito instalar algo?</summary><p>No. Solo un navegador moderno y conexión a internet para la primera carga.</p></details>
-<details><summary>¿Se guardan mis datos?</summary><p>El código se ejecuta en tu navegador; no se envían a nuestros servidores. Guarda tu script por tu cuenta si quieres conservarlo.</p></details>
-<details><summary>¿Puedo usar cualquier paquete de R?</summary><p>No todos; WebR ofrece un conjunto de paquetes compatibles con el navegador.</p></details>
-<details><summary>¿Sirve para aprender?</summary><p>Sí: es ideal para practicar lo visto en clase y contrastar resultados con las calculadoras.</p></details>
-<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: noviembre de 2026. Conozca <a href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a href="/fuentes/">fuentes de referencia</a> y la <a href="/politica-editorial/">política editorial</a>.</p>
+<details><summary>¿Necesito instalar R para usar esta herramienta?</summary><p>No. El código se ejecuta en el navegador; solo necesitas conexión a internet para la primera carga.</p></details>
+<details><summary>¿Por qué la primera carga tarda más?</summary><p>Porque el navegador descarga el motor de R una vez; después queda en caché y las siguientes cargas son más rápidas.</p></details>
+<details><summary>¿Puedo usar cualquier paquete de R?</summary><p>No todos. Están disponibles los paquetes compilados para webR; si necesitas uno que no esté, usa R en tu computador.</p></details>
+<details><summary>¿Cómo verifico un resultado de las otras herramientas?</summary><p>Repite el cálculo con las funciones base de R (t.test, lm, aov, cor.test) y compara; deben coincidir salvo redondeo.</p></details>
+<p class="edu-meta" style="font-size:12.5px;color:#666;border-top:1px solid #e0e0dc;margin-top:1.2rem;padding-top:.7rem">Última revisión: diciembre de 2026. Conozca <a style="color:inherit;text-decoration:underline" href="/metodologia/">cómo se construyen y revisan las herramientas</a>, las <a style="color:inherit;text-decoration:underline" href="/fuentes/">fuentes de referencia</a> y la <a style="color:inherit;text-decoration:underline" href="/politica-editorial/">política editorial</a>.</p>
 </article>
 
 <div class="hp-footer" role="contentinfo">
