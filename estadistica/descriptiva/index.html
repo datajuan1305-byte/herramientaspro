@@ -143,9 +143,14 @@
       </label>
       <input type="file" id="archivo-input" accept=".csv,.txt,.xlsx,.xls" onchange="handleArchivo(event)" style="display:none;">
       <div id="archivo-info" class="archivo-info"></div>
-      <div class="query-separator">o pega los datos directamente</div>
-      <textarea id="datos-input" placeholder="Pega o escribe tus números separados por coma, espacio o salto de línea. Ej:&#10;12, 15, 18, 14, 20, 9, 16, 15, 22, 13"></textarea>
-      <p class="input-hint">Acepta separadores por coma, espacio o línea nueva. Puedes pegar directamente una columna copiada de Excel.</p>
+      <div class="query-separator">o escribe o pega tus datos</div>
+      <div class="hh-tabs" role="tablist"><button type="button" class="hh-tab on" data-modo="hoja" role="tab">📋 Hoja de datos</button><button type="button" class="hh-tab" data-modo="texto" role="tab">✏️ Pegar texto</button></div>
+      <div id="hoja-datos"></div>
+      <div id="modo-texto" style="display:none">
+        <textarea id="datos-input" placeholder="Pega o escribe tus números separados por coma, espacio o salto de línea. Ej:&#10;12, 15, 18, 14, 20, 9, 16, 15, 22, 13"></textarea>
+        <p class="input-hint">Separa los datos con espacio, línea nueva o punto y coma. El decimal puede ir con punto o con coma (3,5 o 3.5). Puedes pegar una columna copiada de Excel.</p>
+      </div>
+      <div id="var-sel-wrap" style="display:none;margin:.5rem 0"><label for="var-sel" style="font-size:.78rem;color:var(--text3)">Variable a analizar</label> <select id="var-sel" style="margin-left:.4rem;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.3rem .5rem;font:inherit;font-size:.82rem"></select></div>
       <button class="calc-btn" onclick="calcularTodo()">Calcular resumen estadístico</button>
       <div class="error-box" id="error-box"></div>
     </div>
@@ -184,17 +189,64 @@
 <script src="js/motor-descriptiva.js"></script>
 <script src="js/interpretacion-descriptiva.js"></script>
 <script src="../js/hp-codigo.js"></script>
+<script src="../js/hp-hoja.js"></script>
 <script src="js/codigo-descriptiva.js"></script>
 <script>
 let currentDatos = null;
 let currentResultados = null;
 let chart = null;
 
+const HOJA_EJEMPLO = [['Peso al destete (kg)'],['182'],['190'],['178'],['195'],['185'],['188'],['192'],['181'],['187'],['240']];
+const hoja = HPHoja.montar(document.getElementById('hoja-datos'), {
+  columnas: [{ nombre: 'Variable 1' }], filas: 10, maxFilas: 500, maxColumnas: 10, ejemplo: HOJA_EJEMPLO,
+  alCambiar: () => actualizarSelector()
+});
+function modoActual() { return document.querySelector('.hh-tab.on').getAttribute('data-modo'); }
+function activarModo(m) {
+  document.querySelectorAll('.hh-tab').forEach(b => b.classList.toggle('on', b.getAttribute('data-modo') === m));
+  document.getElementById('hoja-datos').style.display = m === 'hoja' ? '' : 'none';
+  document.getElementById('modo-texto').style.display = m === 'texto' ? '' : 'none';
+  actualizarSelector();
+}
+document.querySelectorAll('.hh-tab').forEach(b => b.addEventListener('click', () => activarModo(b.getAttribute('data-modo'))));
+function columnasNumericas() {
+  return hoja.columnas().map((c, j) => ({ c, j })).filter(o => o.c.n > 0 && o.c.n >= o.c.malas.length);
+}
+function actualizarSelector() {
+  const wrap = document.getElementById('var-sel-wrap'), sel = document.getElementById('var-sel');
+  const cand = modoActual() === 'hoja' ? columnasNumericas() : [];
+  if (cand.length < 2) { wrap.style.display = 'none'; return; }
+  const previo = sel.value;
+  sel.innerHTML = cand.map(o => '<option value="' + o.j + '">' + o.c.nombre.replace(/[&<>"]/g, '') + ' (n = ' + o.c.n + ')</option>').join('');
+  if (cand.some(o => String(o.j) === previo)) sel.value = previo;
+  wrap.style.display = '';
+}
+function obtenerEntrada() {
+  if (modoActual() === 'texto') {
+    const d = parsearDatos(document.getElementById('datos-input').value);
+    if (d === null) return { error: 'No se pudieron leer estos valores como números: ' + malosTexto.slice(0, 5).join(', ') + (malosTexto.length > 5 ? '…' : '') + '. Revisa que solo haya números (el decimal puede ir con punto o con coma).' };
+    if (!d.length) return { error: 'No hay datos. Escribe o pega tus números.' };
+    return { datos: d, nombre: '' };
+  }
+  const cs = hoja.columnas();
+  const cand = columnasNumericas();
+  if (!cand.length) {
+    const conTexto = cs.find(c => c.malas.length);
+    return { error: conTexto ? 'La hoja no tiene columnas numéricas: la columna «' + conTexto.nombre + '» solo contiene texto.' : 'La hoja está vacía. Escribe o pega tus datos en las celdas, o usa el botón Ejemplo.' };
+  }
+  let o = cand[0];
+  if (cand.length > 1) { const v = document.getElementById('var-sel').value; o = cand.find(x => String(x.j) === v) || cand[0]; }
+  const v = hoja.valores(o.j);
+  if (v === null) return { error: 'Hay celdas con texto en la columna «' + o.c.nombre + '» (marcadas en rojo). Corrígelas o bórralas y vuelve a calcular.' };
+  return { datos: v, nombre: o.c.nombre };
+}
+
+let malosTexto = [];
 function parsearDatos(texto) {
-  const partes = texto.split(/[,;\s\n]+/).map(s => s.trim()).filter(s => s.length > 0);
-  const numeros = partes.map(Number);
-  if (numeros.some(isNaN)) return null;
-  return numeros;
+  const r = HPHoja.numeros(texto);
+  malosTexto = r.malos;
+  if (r.malos.length) return null;
+  return r.valores;
 }
 
 function mostrarErrorArchivo(msg) {
@@ -205,20 +257,31 @@ function mostrarErrorArchivo(msg) {
   info.classList.remove('visible');
 }
 
-function completarDesdeArchivo(numeros, nombreArchivo) {
+function completarDesdeArchivo(numeros, nombreArchivo, nombreCol) {
   if (numeros.length === 0) {
     mostrarErrorArchivo(`No se encontraron valores numéricos en "${nombreArchivo}". Verifica que la columna de datos no tenga texto mezclado.`);
     return;
   }
-  document.getElementById('datos-input').value = numeros.join(', ');
+  hoja.cargar([[nombreCol || 'Variable 1']].concat(numeros.map(n => [String(n)])), { encabezado: true });
+  activarModo('hoja');
   document.getElementById('error-box').style.display = 'none';
   const info = document.getElementById('archivo-info');
-  info.textContent = `✓ ${numeros.length} valores cargados desde "${nombreArchivo}". Revisa la casilla de abajo y presiona Calcular.`;
+  info.textContent = `✓ ${numeros.length} valores cargados desde "${nombreArchivo}". Revisa la hoja de abajo y presiona Calcular.`;
+  info.classList.add('visible');
+}
+
+function cargarTablaEnHoja(M, nombreArchivo) {
+  if (!M.length) { mostrarErrorArchivo(`No se encontraron datos en "${nombreArchivo}".`); return; }
+  hoja.cargar(M);
+  activarModo('hoja');
+  document.getElementById('error-box').style.display = 'none';
+  const info = document.getElementById('archivo-info');
+  info.textContent = `✓ Datos cargados desde "${nombreArchivo}". Revisa la hoja de abajo, elige la variable y presiona Calcular.`;
   info.classList.add('visible');
 }
 
 function extraerNumerosDeTexto(texto) {
-  return texto.split(/[,;\t\s\n]+/).map(s => s.trim()).filter(s => s.length > 0).map(Number).filter(n => !isNaN(n));
+  return HPHoja.numeros(texto).valores;
 }
 
 function handleArchivo(event) {
@@ -228,7 +291,7 @@ function handleArchivo(event) {
 
   if (nombre.endsWith('.csv') || nombre.endsWith('.txt')) {
     const reader = new FileReader();
-    reader.onload = (e) => completarDesdeArchivo(extraerNumerosDeTexto(e.target.result), file.name);
+    reader.onload = (e) => cargarTablaEnHoja(HPHoja.matriz(e.target.result), file.name);
     reader.onerror = () => mostrarErrorArchivo('No se pudo leer el archivo. Intenta de nuevo.');
     reader.readAsText(file);
   } else if (nombre.endsWith('.xlsx') || nombre.endsWith('.xls')) {
@@ -242,16 +305,8 @@ function handleArchivo(event) {
         const data = new Uint8Array(e.target.result);
         const workbook = XLSX.read(data, { type: 'array' });
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const filas = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-        const numeros = [];
-        filas.forEach(fila => fila.forEach(celda => {
-          if (typeof celda === 'number' && isFinite(celda)) numeros.push(celda);
-          else if (typeof celda === 'string') {
-            const n = parseFloat(celda.replace(',', '.'));
-            if (!isNaN(n) && isFinite(n) && celda.trim() === n.toString()) numeros.push(n);
-          }
-        }));
-        completarDesdeArchivo(numeros, file.name);
+        const filas = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+        cargarTablaEnHoja(filas.map(f => f.map(c => c == null ? '' : String(c))), file.name);
       } catch (err) {
         mostrarErrorArchivo('No se pudo leer el archivo Excel. Verifica que no esté dañado ni protegido con contraseña.');
       }
@@ -271,15 +326,16 @@ function fmt(v, dec = 4) {
 }
 
 function calcularTodo() {
-  const texto = document.getElementById('datos-input').value;
   const errBox = document.getElementById('error-box');
-  const datos = parsearDatos(texto);
-
-  if (!datos || datos.length === 0) {
-    errBox.textContent = '⚠ No se pudieron leer números válidos. Revisa que solo haya valores numéricos separados por coma, espacio o línea nueva.';
+  const ent = obtenerEntrada();
+  if (ent.error) {
+    errBox.textContent = '⚠ ' + ent.error;
     errBox.style.display = 'block';
     return;
   }
+  const datos = ent.datos;
+  window.__varNombre = ent.nombre;
+
   if (datos.length < 2) {
     errBox.textContent = '⚠ Se necesitan al menos 2 datos para calcular la mayoría de estos estadísticos.';
     errBox.style.display = 'block';
@@ -305,6 +361,7 @@ function renderResultados(r, datos) {
   panel.innerHTML = `
     <h3>Resumen estadístico</h3>
     <div class="resumen-n">
+      ${window.__varNombre ? '<span class="chip">Variable: ' + String(window.__varNombre).replace(/[&<>"]/g, '') + '</span>' : ''}
       <span class="chip">n = ${r.recuento}</span>
       <span class="chip">Σx = ${fmt(r.suma,2)}</span>
       <span class="chip">Σx² = ${fmt(r.sumaCuadrados,2)}</span>

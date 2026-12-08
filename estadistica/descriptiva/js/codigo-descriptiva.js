@@ -10,7 +10,7 @@ const CodigoDescriptiva = (function () {
       '# install.packages("remotes"); remotes::install_github("jcarlosgaviria/sgmean")',
       'library(sgmean)', '',
       '# 1. Datos ------------------------------------------------',
-      'x <- ' + H.rVec(d), '',
+      ...(window.__varNombre ? ['# Variable: ' + window.__varNombre] : []), 'x <- ' + H.rVec(d), '',
       '# 2. Resumen estadístico (29 resultados, como el «Resumen estadístico» de Statgraphics) ---',
       '# Media recortada y winsorizada al 5 %, cuartiles y sextiles tipo 2, sesgo y curtosis ajustados.',
       'resumen <- sg_summary(x, trim = 0.05, lang = "es")',
@@ -33,7 +33,7 @@ const CodigoDescriptiva = (function () {
   function codigoPy(d) {
     return [...cab('py'), 'import importlib.util, subprocess, sys', 'for _mod, _pip in (("sgmean", "sgmean"), ("matplotlib", "matplotlib")):', '    if importlib.util.find_spec(_mod) is None:', '        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", _pip])', '',
       'import numpy as np', 'import matplotlib.pyplot as plt', 'import sgmean as sg', '',
-      '# 1. Datos ------------------------------------------------', 'x = np.array(' + H.pyVec(d) + ')', '',
+      '# 1. Datos ------------------------------------------------', ...(window.__varNombre ? ['# Variable: ' + window.__varNombre] : []), 'x = np.array(' + H.pyVec(d) + ')', '',
       '# 2. Resumen estadístico (29 resultados, como el «Resumen estadístico» de Statgraphics) ---',
       '# Media recortada y winsorizada al 5 %, cuartiles y sextiles tipo 2, sesgo y curtosis ajustados.',
       's = sg.summary(x, trim=0.05, lang="es")',
