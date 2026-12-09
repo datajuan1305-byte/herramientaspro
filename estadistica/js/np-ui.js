@@ -59,7 +59,8 @@
       if (c.type === 'tabla') { h += '<div class="param-group"><label>' + esc(c.label) + '</label><div class="hpt-host" data-c="' + esc(c.id) + '"></div></div>'; return; }
       const val = esc(v[c.id]);
       let ctl;
-      if (c.type === 'ta') ctl = `<textarea id="${id}" rows="${c.rows || 3}" placeholder="${esc(c.ph || '')}" spellcheck="false">${val}</textarea>`;
+      if (c.type === 'ta' && c.celdas) ctl = `<div class="hc-host" id="hc_${c.id}"></div><details class="hpd-av" style="margin-top:.6rem"><summary>Escribir o pegar como texto</summary><textarea id="${id}" rows="${c.rows || 3}" placeholder="${esc(c.ph || '')}" spellcheck="false">${val}</textarea></details>`;
+      else if (c.type === 'ta') ctl = `<textarea id="${id}" rows="${c.rows || 3}" placeholder="${esc(c.ph || '')}" spellcheck="false">${val}</textarea>`;
       else if (c.type === 'sel') ctl = `<select id="${id}">${c.opts.map(o => `<option value="${esc(o[0])}"${o[0] === v[c.id] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
       else if (c.type === 'txt') ctl = `<input type="text" id="${id}" value="${val}" maxlength="40">`;
       else ctl = `<input type="number" id="${id}" value="${val}" step="${c.step || 'any'}"${c.min != null ? ' min="' + c.min + '"' : ''} inputmode="decimal">`;
@@ -73,11 +74,17 @@
       w.querySelectorAll('.grp-del').forEach(e => e.onclick = () => { gs.splice(+e.dataset.i, 1); pintarForm(); });
       const add = w.querySelector('.grp-add'); if (add) add.onclick = () => { gs.push({ n: 'Grupo ' + (gs.length + 1), v: '' }); pintarForm(); };
     });
+    if (window.HPHoja) T.campos.filter(c => c.type === 'ta' && c.celdas && (!c.show || c.show(v))).forEach(c => {
+      const host = $('hc_' + c.id), ta = $('f_' + c.id); if (!host || !ta) return; const cols = c.celdas(v); let interno = false, hj;
+      hj = HPHoja.montar(host, { columnas: cols, fijas: true, tipos: [cols[0].tipo], maxColumnas: cols.length, filas: 8, maxFilas: 500, ejemplo: c.ejemploCeldas(v), alCambiar: () => { if (interno) return; const t = c.aTexto(v, hj.columnas()); ta.value = t; v[c.id] = t; $('np-error').style.display = 'none'; } });
+      const M0 = c.deTexto(v, v[c.id]); if (M0.length) { interno = true; hj.cargar(M0, { encabezado: false }); interno = false; }
+      ta.addEventListener('input', () => { const M = c.deTexto(v, ta.value); interno = true; if (M.length) hj.cargar(M, { encabezado: false }); else hj.vaciar(); interno = false; });
+    });
     $('np-campos').querySelectorAll('.hpt-host').forEach(e => { const c = T.campos.find(k => k.id === e.dataset.c); const api = HPTabla.montar(e, { valor: v[c.id], cuadrada: !!c.cuadrada, max: c.max, nombres: c.nombres, alCambiar: s => { v[c.id] = s; $('np-error').style.display = 'none'; } }); v[c.id] = api.get(); });
     $('np-campos').querySelectorAll('.vch').forEach(e => e.addEventListener('change', () => { const c = T.campos.find(k => k.id === e.dataset.c), a = v[c.id] = (v[c.id] || []).slice(); const i = a.indexOf(e.value); if (e.checked && i < 0) { if (a.length >= (c.max || 10)) { e.checked = false; return err('Máximo ' + (c.max || 10) + ' variables a la vez.'); } a.push(e.value); } if (!e.checked && i >= 0) a.splice(i, 1); const d = HPDatos.ds(); v[c.id] = d.cols.map(x => x.nombre).filter(n => a.includes(n)); $('np-error').style.display = 'none'; }));
     $('np-campos').querySelectorAll('.vsel').forEach(e => e.addEventListener('change', () => { v[e.dataset.c] = e.value; }));
     const tv = T.campos.some(c => c.type === 'vars' || c.type === 'varsel'); if ($('np-usar')) $('np-usar').style.display = (!tv && HPDatos.hayDatos()) ? '' : 'none'; if ($('np-archivo-bloque')) $('np-archivo-bloque').style.display = tv ? 'none' : '';
-    T.campos.forEach(c => { const el = $('f_' + c.id); if (!el) return; const ev = c.type === 'sel' ? 'change' : 'input'; el.addEventListener(ev, () => { v[c.id] = el.value; if (c.type === 'sel' && T.campos.some(k => k.show)) pintarForm(); }); });
+    T.campos.forEach(c => { const el = $('f_' + c.id); if (!el) return; const ev = c.type === 'sel' ? 'change' : 'input'; el.addEventListener(ev, () => { v[c.id] = el.value; if (c.type === 'sel' && T.campos.some(k => k.show || k.celdas)) pintarForm(); }); });
     $('np-archivo-txt').textContent = 'Al cargar el archivo elige la hoja, las columnas y las filas que quieres usar';
     $('np-error').style.display = 'none';
   }

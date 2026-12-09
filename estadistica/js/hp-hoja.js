@@ -185,6 +185,16 @@
       if (ni < 0 || nj < 0 || nj >= cols.length) return;
       var d = host.querySelector('.hh-c[data-i="' + ni + '"][data-j="' + nj + '"]'); if (d) { d.focus(); d.select(); }
     });
+    function esEnc(M) {
+      if (!(M.length > 1)) return false;
+      var prim = M[0].every(function (c) { return c === '' || isNaN(numero(c)); }) && M[0].some(function (c) { return c !== ''; });
+      if (!prim) return false;
+      var restoNum = M.slice(1).some(function (f) { return f.some(function (c) { var n = numero(c); return n !== null && !isNaN(n); }); });
+      if (restoNum) return true;
+      if (TIPOS.length < 2) return false;
+      // todo texto: es encabezado si ningún rótulo de la primera fila se repite en su columna
+      return M[0].every(function (c, j) { if (c === '') return true; var k = String(c).toLowerCase(); return !M.slice(1).some(function (f) { return String(f[j] == null ? '' : f[j]).toLowerCase() === k; }); });
+    }
     host.addEventListener('paste', function (e) {
       var t = e.target; if (!t.classList || !t.classList.contains('hh-c')) return;
       var txt = (e.clipboardData || global.clipboardData).getData('text'); if (txt == null) return;
@@ -194,9 +204,7 @@
       e.preventDefault();
       var i0 = +t.getAttribute('data-i'), j0 = +t.getAttribute('data-j'), aviso = '';
       // encabezado: toda la primera fila es texto y el resto contiene números
-      var primeraTexto = M[0].every(function (c) { return c === '' || isNaN(numero(c)); }) && M[0].some(function (c) { return c !== ''; });
-      var restoNum = M.length > 1 && M.slice(1).some(function (f) { return f.some(function (c) { var n = numero(c); return n !== null && !isNaN(n); }); });
-      if (primeraTexto && restoNum && i0 === 0) {
+      if (esEnc(M) && i0 === 0) {
         asegurarCols(j0 + M[0].length);
         M[0].forEach(function (c, k) { if (cols[j0 + k] && c !== '') cols[j0 + k].nombre = c; });
         M = M.slice(1);
@@ -237,6 +245,7 @@
       if (enc === undefined) {
         var p = M[0].every(function (c) { return c === '' || isNaN(numero(c)); }) && M[0].some(function (c) { return c !== ''; });
         enc = p && M.length > 1;
+        if (enc === false && TIPOS.length > 1) enc = esEnc(M);
       }
       var nombres = null;
       if (enc) { nombres = M[0]; M = M.slice(1); }
@@ -250,7 +259,7 @@
         if (nombres && o.nombres !== false) for (var q = 0; q < ancho; q++) if (nombres[q]) cols[q].nombre = nombres[q];
       } else {
         cols.length = 0;
-        for (var j = 0; j < ancho; j++) cols.push({ nombre: (nombres && nombres[j]) ? nombres[j] : 'Variable ' + (j + 1), tipo: TIPOS[0] });
+        for (var j = 0; j < ancho; j++) cols.push({ nombre: (nombres && nombres[j]) ? nombres[j] : 'Variable ' + (j + 1), tipo: (o.tiposCols && o.tiposCols[j]) || TIPOS[0] });
       }
       D = celdasVacias(Math.max(alto, 8), cols.length);
       for (var i = 0; i < alto; i++) for (var k = 0; k < ancho; k++) D[i][k] = M[i][k] == null ? '' : M[i][k];

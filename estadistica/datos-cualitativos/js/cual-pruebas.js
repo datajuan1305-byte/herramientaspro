@@ -59,7 +59,15 @@ const NPP = (function () {
     datos: 'Una variable categórica, ya contada o como lista de observaciones.',
     supuestos: ['Las categorías son mutuamente excluyentes y exhaustivas.', 'Las observaciones son independientes (los intervalos de confianza lo suponen).', 'Los porcentajes acumulados solo tienen sentido para variables ordinales (con las categorías en su orden natural).'],
     campos: [{ id: 'modo', label: 'Formato de los datos', type: 'sel', opts: [['frec', 'Frecuencias por categoría'], ['crudo', 'Datos sin resumir (una etiqueta por observación)']], def: 'frec' },
-      { id: 'datos', label: 'Datos', type: 'ta', rows: 5, ph: 'Frecuencias, una por línea:\nExcelente 18\nBueno 35\nRegular 22\nMalo 9\n\nSin resumir: Bueno Malo Bueno Excelente …', req: true },
+      { id: 'datos', label: 'Datos', type: 'ta', rows: 5, ph: 'Frecuencias, una por línea:\nExcelente 18\nBueno 35\nRegular 22\nMalo 9\n\nSin resumir: Bueno Malo Bueno Excelente …', req: true,
+        celdas: v => v.modo === 'crudo' ? [{ nombre: 'Categoría (una por observación)', tipo: 'texto' }] : [{ nombre: 'Categoría', tipo: 'texto' }, { nombre: 'Frecuencia', tipo: 'numérica' }],
+        ejemploCeldas: v => v.modo === 'crudo' ? [['Categoría'], ['Bueno'], ['Malo'], ['Bueno'], ['Excelente'], ['Regular'], ['Bueno'], ['Malo'], ['Excelente']] : [['Categoría', 'Frecuencia'], ['Excelente', '18'], ['Bueno', '35'], ['Regular', '22'], ['Malo', '9'], ['Deficiente', '4']],
+        aTexto: (v, C) => { const lim = s => String(s).replace(/[;,:\n]+/g, ' ').trim();
+          if (v.modo === 'crudo') return C[0].valores.map(lim).filter(Boolean).join('\n');
+          const l = []; C[0].filas.forEach((i, k) => { const q = C[1].filas.indexOf(i); if (q >= 0) l.push(lim(C[0].valores[k]) + ' ' + C[1].valores[q]); }); return l.join('\n'); },
+        deTexto: (v, txt) => { const L = String(txt || '').split(/[\n;,]+/).map(s => s.trim()).filter(Boolean);
+          if (v.modo === 'crudo') return L.map(x => [x]);
+          return L.map(e => { const m = e.match(/^(.*?)\s*[:=]\s*(-?\d+(?:\.\d+)?)$/) || e.match(/^(.*\S)\s+(-?\d+(?:\.\d+)?)$/); return m ? [m[1], m[2]] : [e, '']; }); } },
       { id: 'nivel', label: 'Tipo de variable', type: 'sel', opts: [['nom', 'Nominal'], ['ord', 'Ordinal (muestra acumuladas)']], def: 'nom' },
       { id: 'orden', label: 'Orden de las categorías', type: 'sel', opts: [['orig', 'El que escribí / primera aparición'], ['desc', 'Mayor a menor frecuencia'], ['asc', 'Menor a mayor frecuencia'], ['alfa', 'Alfabético']], def: 'orig' },
       { id: 'graf', label: 'Gráfico', type: 'sel', opts: [['barras', 'Barras verticales'], ['barrash', 'Barras horizontales'], ['circular', 'Circular (sectores)'], ['pareto', 'Pareto (barras + acumulado)']], def: 'barras' }],

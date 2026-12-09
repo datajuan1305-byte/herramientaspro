@@ -185,10 +185,60 @@
       emitir();
     });
   };
-  H.cargarFilas = function (filas, nombre) {
+  H.cargarFilas = function (filas, nombre, tipos) {
     var f = normalizar(filas);
-    ST = { archivo: nombre, hojas: [{ nombre: 'Datos', filas: f }], hoja: 0, header: true, tipos: {}, etiquetas: {}, desde: 0, hasta: 0, fCol: '', fVal: '' };
+    ST = { archivo: nombre, hojas: [{ nombre: 'Datos', filas: f }], hoja: 0, header: true, tipos: tipos || {}, etiquetas: {}, desde: 0, hasta: 0, fCol: '', fVal: '' };
     cargado = true; emitir();
+  };
+
+  /* ───────── entrada por celdas: escribir o pegar los datos sin archivo ───────── */
+  var snapCeldas = null;
+  function cargarHoja(cb) {
+    if (global.HPHoja) return cb();
+    var sc = document.querySelector('script[src*="hp-datos.js"]'); if (!sc) return alert('No se pudo cargar la hoja de datos.');
+    var t = document.createElement('script'); t.src = sc.src.replace(/hp-datos\.js.*$/, 'hp-hoja.js'); t.onload = cb; t.onerror = function () { alert('No se pudo cargar la hoja de datos.'); }; document.head.appendChild(t);
+  }
+  H.celdas = function (op) {
+    op = op || {};
+    cargarHoja(function () {
+      css();
+      var M = modal('Escribir los datos en celdas', '<p class="hpd-ay">Cada <b>columna es una variable</b> y cada <b>fila es una observación</b>. Escribe, o pega desde Excel (con o sin encabezados). Con «automático» la variable se reconoce sola como numérica o de categorías; el decimal puede ir con punto o con coma.</p><div class="hpd-hoja"></div><div class="hpd-r hpd-er"></div>', null);
+      M.pie.innerHTML = '<button type="button" class="hpd-btn cn">Cancelar</button><button type="button" class="hpd-btn p us">Usar estos datos</button>';
+      var EJ = [['Sexo', 'Jornada', 'Aprobó', 'Nota'], ['Femenino', 'Diurna', 'Sí', '4,2'], ['Masculino', 'Nocturna', 'No', '2,8'], ['Femenino', 'Virtual', 'Sí', '3,9'], ['Masculino', 'Diurna', 'Sí', '4,5'], ['Femenino', 'Nocturna', 'No', '2,5'], ['Masculino', 'Virtual', 'No', '3,0'], ['Femenino', 'Diurna', 'Sí', '4,8'], ['Masculino', 'Nocturna', 'Sí', '3,6']];
+      var h = HPHoja.montar(M.body.querySelector('.hpd-hoja'), { columnas: [{ nombre: 'Variable 1', tipo: 'automático' }, { nombre: 'Variable 2', tipo: 'automático' }, { nombre: 'Variable 3', tipo: 'automático' }], tipos: ['automático', 'numérica', 'texto'], filas: 12, maxFilas: 500, maxColumnas: 10, ejemplo: EJ });
+      // punto de partida: datos actuales (si caben) o la última entrada
+      var d = H.ds(), ini = null;
+      if (d && d.nFilas <= 500 && d.cols.length <= 10) {
+        var cab = d.cols.map(function (c) { return c.nombre; }), filas = d.cuerpo.map(function (f) { return d.cols.map(function (c) { var v = f[c.j]; return v == null ? '' : String(v); }); });
+        ini = { M: [cab].concat(filas), tipos: d.cols.map(function (c) { return c.tipo === 'num' ? 'numérica' : 'automático'; }) };
+      } else if (snapCeldas) ini = snapCeldas;
+      if (ini) h.cargar(ini.M, { encabezado: true, tiposCols: ini.tipos });
+      function armar() {
+        var C = h.columnas(), er = M.body.querySelector('.hpd-er'), malas = 0;
+        C.forEach(function (c, j) { h.valores(j); malas += c.malas.length; });
+        var nf = 0; C.forEach(function (c) { c.filas.forEach(function (i) { if (i + 1 > nf) nf = i + 1; }); });
+        if (malas) return { error: 'Hay celdas con texto en columnas «numérica» (marcadas en rojo). Corrígelas, bórralas o cambia el tipo de la columna.' };
+        var usadas = []; C.forEach(function (c, j) { if (c.n > 0) usadas.push(j); });
+        if (usadas.length < 1) return { error: 'Escribe al menos una columna con datos.' };
+        if (nf < 2) return { error: 'Escribe al menos 2 filas de datos.' };
+        var nombres = [], vistos = {};
+        usadas.forEach(function (j) { var n = C[j].nombre, base = n, k = 2; while (vistos[n]) n = base + ' ' + (k++); vistos[n] = 1; nombres.push(n); });
+        var filas = [nombres], tipos = {};
+        for (var i = 0; i < nf; i++) filas.push(usadas.map(function (j) { var c = C[j], k = c.filas.indexOf(i); if (k < 0) return null; var v = c.valores[k]; if (c.tipo === 'numérica') return v; var x = global.HPHoja.numero(String(v)); return (c.tipo === 'automático' && x !== null && !isNaN(x)) ? x : String(v); }));
+        usadas.forEach(function (j, q) { if (C[j].tipo === 'numérica') tipos[nombres[q]] = 'num'; else if (C[j].tipo === 'texto') tipos[nombres[q]] = 'cat'; });
+        var cab = C.map(function (c) { return c.nombre; }), raw = [cab];
+        for (var r = 0; r < nf; r++) raw.push(C.map(function (c) { var k = c.filas.indexOf(r); return k < 0 ? '' : String(c.valores[k]); }));
+        return { filas: filas, tipos: tipos, snap: { M: raw, tipos: C.map(function (c) { return c.tipo; }) }, n: nf, k: usadas.length };
+      }
+      M.pie.querySelector('.cn').onclick = M.cerrar;
+      M.pie.querySelector('.us').onclick = function () {
+        var o = armar(), er = M.body.querySelector('.hpd-er');
+        if (o.error) { er.innerHTML = '<div class="e">⚠ ' + ESC(o.error) + '</div>'; return; }
+        snapCeldas = o.snap; M.cerrar();
+        H.cargarFilas(o.filas, 'Datos escritos en celdas', o.tipos);
+        if (op.alCargar) op.alCargar();
+      };
+    });
   };
   H.holm = function (ps) { var m = ps.length, ord = ps.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0] - b[0]; }), adj = new Array(m), mx = 0; ord.forEach(function (o, k) { mx = Math.max(mx, Math.min(1, (m - k) * o[0])); adj[o[1]] = mx; }); return adj; };
   H.quitar = function () { ST = null; cargado = true; try { Object.keys(sessionStorage).filter(function (k) { return k.indexOf('hpd:sel:') === 0; }).forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) { } emitir(); };
@@ -296,15 +346,16 @@
       var d = H.ds(), h = '';
       if (!d) {
         h = '<label class="hpd-drop"><span>📂</span><strong>Cargar mis datos (CSV o Excel)</strong>' + ESC(op.texto || 'Se carga una sola vez y queda disponible en todas las calculadoras mientras tengas esta pestaña abierta. Los datos no salen de tu navegador.') + '</label><div class="hpd-err" style="display:none;color:#ff6b6b;font-size:.8rem;margin:-.5rem 0 .8rem"></div>';
-        el.innerHTML = h; el.querySelector('.hpd-drop').appendChild(inp); return;
+        el.innerHTML = h + '<div style="text-align:center;margin:-.4rem 0 1rem"><button type="button" class="hpd-btn s hpd-celdas">✏️ O escribir los datos en celdas (sin archivo)</button></div>'; el.querySelector('.hpd-drop').appendChild(inp); el.querySelector('.hpd-celdas').onclick = function () { H.celdas(op); }; return;
       }
       h = '<div class="hpd-pan"><div class="t"><div>📊 <b>Mis datos</b> · ' + ESC(d.archivo) + (d.hojas.length > 1 ? ' · hoja «' + ESC(d.hoja) + '»' : '') + ' · <b>' + d.usadas.length + '</b>' + (d.usadas.length !== d.nFilas ? ' de ' + d.nFilas : '') + ' filas · ' + d.cols.length + ' variables' + (d.filtro ? ' · filtro: ' + ESC(d.filtro.col) + ' = ' + ESC(d.filtro.val) : '') + '</div>' +
-        '<div class="bs"><button type="button" class="hpd-btn s ed">Variables y etiquetas</button><label class="hpd-btn s" style="margin:0">Cambiar archivo</label><button type="button" class="hpd-btn s qt">Quitar datos</button></div></div>' +
+        '<div class="bs"><button type="button" class="hpd-btn s ed">Variables y etiquetas</button><button type="button" class="hpd-btn s ce">✏️ Editar en celdas</button><label class="hpd-btn s" style="margin:0">Cambiar archivo</label><button type="button" class="hpd-btn s qt">Quitar datos</button></div></div>' +
         '<div class="vs">' + d.cols.map(function (c) { return '<button type="button" class="hpd-chip ed" title="Clic para editar el tipo y las etiquetas">' + (c.tipo === 'num' ? '#' : '◐') + ' ' + ESC(c.nombre) + '</button>'; }).join('') + '</div>' +
         '<div class="nota">Los datos se quedan en este navegador y se borran al cerrar la pestaña.' + (avisoMem ? ' (Base muy grande: no se conservará al cambiar de página.)' : '') + '</div><div class="hpd-err" style="display:none;color:#ff6b6b;font-size:.8rem;margin-top:.4rem"></div></div>';
       el.innerHTML = h;
       el.querySelectorAll('.ed').forEach(function (b) { b.onclick = H.editor; });
       el.querySelector('.qt').onclick = function () { H.quitar(); };
+      el.querySelector('.ce').onclick = function () { H.celdas(op); };
       var lab = el.querySelector('label.hpd-btn'); lab.appendChild(inp);
     }
     H.onCambio(pintar); pintar();
