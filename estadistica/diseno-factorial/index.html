@@ -328,7 +328,7 @@ function calcularFactorial() {
   for (let i = 0; i < corridas.length; i++) {
     const valores = parsearReplicas(document.getElementById(`corrida-${i}`).value);
     if (!valores) {
-      errBox.textContent = `⚠ La corrida "${corridas[i].etiqueta}" necesita al menos un valor numérico (separa varios con coma; usa punto decimal).`;
+      errBox.textContent = `⚠ La corrida "${corridas[i].etiqueta}" necesita al menos un valor numérico (separa varios con espacio o con coma y espacio; el decimal puede ir con punto o coma).`;
       errBox.style.display = 'block';
       return;
     }

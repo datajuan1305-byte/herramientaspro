@@ -118,14 +118,14 @@
         '<div class="hh-bar">' +
         '<button type="button" data-a="fila+">+ Fila</button>' +
         '<button type="button" data-a="fila-">− Fila</button>' +
-        (op.maxColumnas === 1 ? '' : '<button type="button" data-a="col+">+ Columna</button>') +
+        (op.maxColumnas === 1 || op.fijas ? '' : '<button type="button" data-a="col+">+ Columna</button>') +
         (op.ejemplo ? '<button type="button" data-a="ejemplo">Ejemplo</button>' : '') +
         '<button type="button" data-a="vaciar">Vaciar</button>' +
         '<span class="hh-info" id="hh-info"></span></div>' +
         '<div class="hh-wrap"><table><thead><tr><th class="hh-i">#</th>';
       cols.forEach(function (c, j) {
         h += '<th><input class="hh-nom" data-j="' + j + '" value="' + ESC(c.nombre) + '" aria-label="Nombre de la columna ' + (j + 1) + '" maxlength="40">' +
-          (cols.length > 1 ? '<button type="button" class="hh-q" data-q="' + j + '" title="Quitar esta columna" aria-label="Quitar la columna ' + (j + 1) + '">✕</button>' : '') +
+          (cols.length > 1 && !op.fijas ? '<button type="button" class="hh-q" data-q="' + j + '" title="Quitar esta columna" aria-label="Quitar la columna ' + (j + 1) + '">✕</button>' : '') +
           (TIPOS.length > 1 ? '<select class="hh-tipo" data-j="' + j + '" aria-label="Tipo de la columna ' + (j + 1) + '">' + TIPOS.map(function (t) { return '<option' + (t === c.tipo ? ' selected' : '') + '>' + ESC(t) + '</option>'; }).join('') + '</select>' : '') +
           '</th>';
       });
@@ -240,22 +240,91 @@
       }
       var nombres = null;
       if (enc) { nombres = M[0]; M = M.slice(1); }
+      if (!nombres && o.nombres) nombres = o.nombres;
       var ancho = Math.min(MAXC, Math.max.apply(null, M.map(function (f) { return f.length; })));
       var alto = Math.min(MAXF, M.length);
       var aviso = '';
       if (M.length > MAXF) aviso = 'La hoja muestra las primeras ' + MAXF + ' filas del archivo.';
-      cols.length = 0;
-      for (var j = 0; j < ancho; j++) cols.push({ nombre: (nombres && nombres[j]) ? nombres[j] : 'Variable ' + (j + 1), tipo: TIPOS[0] });
+      if (op.fijas) {
+        ancho = cols.length;
+        if (nombres && o.nombres !== false) for (var q = 0; q < ancho; q++) if (nombres[q]) cols[q].nombre = nombres[q];
+      } else {
+        cols.length = 0;
+        for (var j = 0; j < ancho; j++) cols.push({ nombre: (nombres && nombres[j]) ? nombres[j] : 'Variable ' + (j + 1), tipo: TIPOS[0] });
+      }
       D = celdasVacias(Math.max(alto, 8), cols.length);
       for (var i = 0; i < alto; i++) for (var k = 0; k < ancho; k++) D[i][k] = M[i][k] == null ? '' : M[i][k];
       render(); msg(aviso); cambio();
     }
     function vaciar() { D = celdasVacias(8, cols.length); render(); cambio(); }
     function totalDatos() { var n = 0; columnas().forEach(function (c) { n += c.n; }); return n; }
-    var api = { columnas: columnas, valores: valores, cargar: cargar, vaciar: vaciar, totalDatos: totalDatos, mensaje: msg };
+    function nombres() { return cols.map(function (c) { return c.nombre; }); }
+    function poner(j, nom) { if (cols[j]) { cols[j].nombre = nom; render(); cambio(); } }
+    var api = { guardar: function (g) { activarGuarda(); GUARDAS.push(g); }, nombres: nombres, poner: poner, columnas: columnas, valores: valores, cargar: cargar, vaciar: vaciar, totalDatos: totalDatos, mensaje: msg };
     render();
     return api;
   }
 
-  global.HPHoja = { montar: montar, numero: numero, numeros: numeros, matriz: matriz };
+  /* enlazar: hoja de columnas fijas que alimenta textareas ocultas (fuente de verdad de la página).
+     spec: {columnas:[{nombre, ta:'id-textarea'}], pareado:bool, filas, ejemplo, botones:[selector], alCambiar(api)} */
+  var GUARDAS = [];
+  var GUARDA_ON = false;
+  function guardaClick(e) {
+    GUARDAS.forEach(function (g) {
+      if (!g.ta || !document.contains(g.ta)) return;
+      var b = e.target.closest && e.target.closest(g.sel); if (!b) return;
+      g.sync();
+      if (g.api.__malas) { e.stopImmediatePropagation(); e.preventDefault(); var eb = document.getElementById('error-box'); if (eb) { eb.textContent = '⚠ Hay celdas con texto en la hoja (marcadas en rojo). Corrígelas o bórralas.'; eb.style.display = 'block'; } }
+    });
+  }
+  function activarGuarda() { if (!GUARDA_ON) { GUARDA_ON = true; document.addEventListener('click', guardaClick, true); } }
+  function enlazar(el, spec) {
+    var tas = spec.columnas.map(function (c) { return document.getElementById(c.ta); });
+    var api, interno = false, pend = false;
+    var desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    function desdeTextareas() {
+      pend = false;
+      var cols = tas.map(function (t) { return t ? HPHoja.numeros(desc.get.call(t)).valores.map(String) : []; });
+      var nf = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+      if (!nf) { api.vaciar(); return; }
+      var M = []; for (var i = 0; i < nf; i++) M.push(cols.map(function (c) { return c[i] == null ? '' : c[i]; }));
+      api.cargar(M, { encabezado: false });
+    }
+    function sincronizar() {
+      var C = api.columnas(), malas = 0;
+      C.forEach(function (c, j) { api.valores(j); malas += c.malas.length; });
+      var filas;
+      if (spec.pareado) {
+        var map = {}; C.forEach(function (c) { c.filas.forEach(function (i) { map[i] = (map[i] || 0) + 1; }); });
+        filas = Object.keys(map).filter(function (i) { return map[i] === C.length; }).map(Number).sort(function (a, b) { return a - b; });
+      }
+      C.forEach(function (c, j) {
+        var out;
+        if (spec.pareado) { out = filas.map(function (i) { return c.valores[c.filas.indexOf(i)]; }); }
+        else out = c.valores;
+        if (tas[j]) { interno = true; tas[j].value = out.join(', '); interno = false; }
+      });
+      api.__malas = malas;
+      var parc = 0;
+      if (spec.pareado) { C.forEach(function (c) { parc += c.n; }); var descartadas = parc - filas.length * C.length; if (descartadas > 0 && !malas) api.mensaje('Se usan ' + filas.length + ' filas completas; ' + descartadas + ' dato(s) sin pareja se omiten.'); }
+      if (typeof spec.alCambiar === 'function') spec.alCambiar(api, C);
+    }
+    api = montar(el, { columnas: spec.columnas.map(function (c) { return { nombre: c.nombre, tipo: 'numérica' }; }), fijas: true, filas: spec.filas || 8, maxColumnas: spec.columnas.length, ejemplo: spec.ejemplo, tipos: ['numérica'], alCambiar: sincronizar });
+    // maxColumnas=1 oculta "+ Columna"; fijas lo oculta para el resto
+    tas.forEach(function (t) {
+      if (!t) return;
+      Object.defineProperty(t, 'value', { configurable: true, get: function () { return desc.get.call(t); }, set: function (v) {
+        desc.set.call(t, v);
+        if (!interno && !pend) { pend = true; Promise.resolve().then(desdeTextareas); }
+      } });
+    });
+    tas.forEach(function (t) { if (t) { var g = t.closest('.param-group') || t; g.style.display = 'none'; } });
+    // bloqueo de botones con celdas inválidas
+    activarGuarda();
+    GUARDAS.push({ ta: tas[0], api: api, sel: (spec.botones || ['.calc-btn']).join(','), sync: sincronizar });
+    api.sincronizar = sincronizar;
+    return api;
+  }
+
+  global.HPHoja = { montar: montar, enlazar: enlazar, numero: numero, numeros: numeros, matriz: matriz };
 })(window);

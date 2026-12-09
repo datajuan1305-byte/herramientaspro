@@ -138,6 +138,7 @@
       <input type="file" id="archivo-input" accept=".csv,.txt,.xlsx,.xls" onchange="handleArchivo(event)" style="display:none;">
       <div id="archivo-info" class="archivo-info"></div>
       <div class="query-separator">o pega los datos directamente</div>
+      <div id="hoja-xy" style="margin-bottom:0.8rem"></div>
       <div class="param-group">
         <label>Variable X</label>
         <textarea id="datos-x" placeholder="Ej: 10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5"></textarea>
@@ -393,5 +394,11 @@ function preguntar() {
   <small>Herramientas de uso orientativo; no reemplazan el criterio de un profesional idóneo. Última revisión del sitio: noviembre de 2026.</small>
 </div>
 <script src="/js/hp-eventos.js" defer></script>
+<script src="../js/hp-hoja.js"></script>
+<script>
+(function(){ if(!window.HPHoja||!document.getElementById('hoja-xy')) return;
+  window.__hojaXY = HPHoja.enlazar(document.getElementById('hoja-xy'), {columnas:[{nombre:'X',ta:'datos-x'},{nombre:'Y',ta:'datos-y'}], pareado:true, filas:10, ejemplo:[['X','Y'],['10','8.04'],['8','6.95'],['13','7.58'],['9','8.81'],['11','8.33'],['14','9.96'],['6','7.24'],['4','4.26'],['12','10.84'],['7','4.82'],['5','5.68']]});
+})();
+</script>
 </body>
 </html>

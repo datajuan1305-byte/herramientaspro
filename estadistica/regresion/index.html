@@ -641,5 +641,58 @@ function preguntarR() {
   <small>Herramientas de uso orientativo; no reemplazan el criterio de un profesional idóneo. Última revisión del sitio: noviembre de 2026.</small>
 </div>
 <script src="/js/hp-eventos.js" defer></script>
+<script src="../js/hp-hoja.js"></script>
+<script>
+(function(){
+ if(!window.HPHoja||typeof loadModuloR!=='function') return;
+ var EJS=[['X','Y'],['10','8.04'],['8','6.95'],['13','7.58'],['9','8.81'],['11','8.33'],['14','9.96'],['6','7.24'],['4','4.26'],['12','10.84'],['7','4.82'],['5','5.68']], EJM=[['Y','X1','X2'],['12','1','5'],['15','2','3'],['19','3','6'],['24','4','2'],['26','5','7'],['33','6','4'],['35','7','8'],['41','8','3']];
+ function insertar(idTa,id){ var d=document.createElement('div'); d.id=id; d.style.marginBottom='0.8rem'; var g=document.getElementById(idTa).closest('.param-group'); g.parentNode.insertBefore(d,g); return d; }
+ function montarSimple(){
+   window.__hojaS=HPHoja.enlazar(insertar('datos-x','hoja-xy'),{columnas:[{nombre:'X',ta:'datos-x'},{nombre:'Y',ta:'datos-y'}],pareado:true,filas:10,ejemplo:EJS,botones:['.calc-btn']});
+ }
+ function montarMultiple(){
+   var rf=window.__rfOriginal, ty=document.getElementById('datos-y-m'), interno=false, pend=false, hoja;
+   var desc=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
+   var cont=insertar('datos-y-m','hoja-m');
+   ty.closest('.param-group').style.display='none';
+   var fx=document.getElementById('filas-x'); if(fx) fx.style.display='none';
+   var ba=document.querySelector('.btn-agregar'); if(ba) ba.style.display='none';
+   function tasX(){ var a=[]; for(var i=0;i<numVariablesX;i++) a.push(document.getElementById('datos-x'+i+'-m')); return a; }
+   function hook(){ [ty].concat(tasX()).forEach(function(t){ if(!t||t.__hh) return; t.__hh=1;
+      Object.defineProperty(t,'value',{configurable:true,get:function(){return desc.get.call(t);},set:function(v){ desc.set.call(t,v); if(!interno&&!pend){pend=true;Promise.resolve().then(desdeTA);} }}); }); }
+   function desdeTA(){ pend=false;
+      var tas=[ty].concat(tasX()), cols=tas.map(function(t){return t?HPHoja.numeros(desc.get.call(t)).valores.map(String):[];});
+      var nf=Math.max.apply(null,cols.map(function(c){return c.length;}));
+      if(!nf){ hoja.vaciar(); return; }
+      var M=[]; for(var i=0;i<nf;i++) M.push(cols.map(function(c){return c[i]==null?'':c[i];}));
+      var nom=hoja.nombres(); if(nom.length!==cols.length) nom=cols.map(function(_,j){return j?'X'+j:'Y';});
+      hoja.cargar(M,{encabezado:false,nombres:nom}); }
+   function sync(){
+      var C=hoja.columnas(), malas=0; C.forEach(function(c,j){hoja.valores(j); malas+=c.malas.length;});
+      hoja.__malas=malas; if(C.length<2){ hoja.__malas=1; hoja.mensaje('Agrega al menos una columna X (botón + Columna).'); }
+      var cnt={}; C.forEach(function(c){c.filas.forEach(function(i){cnt[i]=(cnt[i]||0)+1;});});
+      var filas=Object.keys(cnt).filter(function(i){return cnt[i]===C.length;}).map(Number).sort(function(a,b){return a-b;});
+      interno=true;
+      var nx=Math.max(1,C.length-1);
+      if(nx!==numVariablesX||!document.getElementById('datos-x0-m')){ numVariablesX=nx; rf(); hook(); }
+      var out=C.map(function(c){return filas.map(function(i){return c.valores[c.filas.indexOf(i)];}).join(', ');});
+      ty.value=out[0]; for(var j=1;j<C.length;j++){ var t=document.getElementById('datos-x'+(j-1)+'-m'); if(t) t.value=out[j]; }
+      interno=false;
+      var parc=0; C.forEach(function(c){parc+=c.n;}); var desc2=parc-filas.length*C.length;
+      if(desc2>0&&!malas) hoja.mensaje('Se usan '+filas.length+' filas completas; '+desc2+' dato(s) sin pareja se omiten.');
+   }
+   hoja=HPHoja.montar(cont,{columnas:[{nombre:'Y',tipo:'numérica'}].concat(Array.from({length:numVariablesX},function(_,i){return {nombre:'X'+(i+1),tipo:'numérica'};})),filas:10,maxColumnas:10,ejemplo:EJM,alCambiar:sync});
+   window.__hojaM=hoja;
+   window.renderFilasX=function(){ rf(); hook(); };
+   hoja.guardar({ta:ty,api:hoja,sel:'.calc-btn',sync:sync});
+   hook();
+ }
+ window.__rfOriginal=window.renderFilasX;
+ var lm=loadModuloR;
+ window.loadModuloR=function(id,btn){ window.renderFilasX=window.__rfOriginal; lm(id,btn); if(id==='simple') montarSimple(); else montarMultiple(); };
+ // carga inicial
+ if(document.getElementById('datos-y-m')) montarMultiple(); else if(document.getElementById('datos-x')) montarSimple();
+})();
+</script>
 </body>
 </html>

@@ -217,7 +217,14 @@ function textoReplicas(r) {
 }
 
 function parsearReplicas(texto) {
-  const partes = texto.split(/[,;\s]+/).map(s => s.trim()).filter(s => s.length > 0);
+  // Acepta separadores: espacio, salto de línea, punto y coma, o coma seguida de espacio.
+  // La coma dentro de un número ("12,5") se lee como decimal; "1,2,3" (varias comas sin espacios) como lista.
+  let t = String(texto).trim().replace(/,\s+/g, ' ').replace(/,$/, '');
+  const partes = [];
+  t.split(/[;\s]+/).filter(Boolean).forEach(tk => {
+    if ((tk.match(/,/g) || []).length > 1) tk.split(',').forEach(p => { if (p !== '') partes.push(p); });
+    else partes.push(tk.replace(',', '.'));
+  });
   const numeros = partes.map(Number);
   if (numeros.some(isNaN) || numeros.length === 0) return null;
   return numeros;

@@ -646,5 +646,60 @@ function preguntarAnova() {
   <small>Herramientas de uso orientativo; no reemplazan el criterio de un profesional idóneo. Última revisión del sitio: noviembre de 2026.</small>
 </div>
 <script src="/js/hp-eventos.js" defer></script>
+<script src="../js/hp-hoja.js"></script>
+<script>
+(function(){
+ if(!window.HPHoja||typeof renderGrupos!=='function') return;
+ var gc=document.getElementById('grupos-cont');
+ var cont=document.createElement('div'); cont.id='hoja-anova'; cont.style.marginBottom='0.6rem';
+ var det=document.createElement('details'); det.className='orden'; det.style.margin='0.4rem 0 0.8rem';
+ det.innerHTML='<summary>Orden de ejecución (opcional)</summary><p style="font-size:.74rem;color:var(--text3,#888);margin:.4rem 0">Si registraste en qué orden se ejecutó cada medición, escríbelo aquí: una columna por tratamiento, en la misma fila que su dato. Permite revisar la independencia de los residuos (Durbin-Watson, rachas).</p><div id="hoja-orden"></div>';
+ gc.parentNode.insertBefore(cont,gc); gc.parentNode.insertBefore(det,gc);
+ gc.style.display='none'; var ba=document.querySelector('.btn-agregar[onclick*="agregarGrupo"]'); if(ba) ba.style.display='none';
+ var hoja=null, ho=null, nOrden=0, cargando=false;
+ function raw(h){ var C=h.columnas(), nf=0; C.forEach(function(c){ c.filas.forEach(function(i){ if(i+1>nf) nf=i+1; }); });
+   var M=[]; for(var i=0;i<nf;i++){ M.push(C.map(function(){return '';})); } C.forEach(function(c,j){ c.filas.forEach(function(i,k){ M[i][j]=String(c.valores[k]); }); }); return M; }
+ function montarOrden(n){
+   var prev=null; if(ho){ try{ prev=raw(ho);}catch(e){} }
+   var cols=[]; for(var j=0;j<n;j++) cols.push({nombre:'Orden '+(j+1),tipo:'numérica'});
+   ho=HPHoja.montar(document.getElementById('hoja-orden'),{columnas:cols,fijas:true,maxColumnas:n>1?n:2,filas:10});
+   if(prev&&prev.length){ var M=prev.map(function(f){ var o=f.slice(0,n); while(o.length<n) o.push(''); return o; }); ho.cargar(M,{encabezado:false}); }
+   nOrden=n;
+ }
+ function sync(){
+   var C=hoja.columnas(); if(C.length!==nOrden && !cargando) montarOrden(C.length);
+ }
+ hoja=HPHoja.montar(cont,{columnas:[{nombre:'Tratamiento 1',tipo:'numérica'},{nombre:'Tratamiento 2',tipo:'numérica'}],filas:10,maxColumnas:12,alCambiar:sync});
+ window.__hojaAnova=hoja;
+ var rg=window.renderGrupos;
+ window.renderGrupos=function(){
+   rg();
+   cargando=true;
+   var cols=datosForm.map(function(d){ return HPHoja.numeros(d.valores||'').valores.map(String); });
+   var nf=Math.max.apply(null,cols.map(function(c){return c.length;}).concat([0]));
+   var M=[]; for(var i=0;i<nf;i++) M.push(cols.map(function(c){return c[i]==null?'':c[i];}));
+   var nombres=datosForm.map(function(d,j){return d.nombre||('Tratamiento '+(j+1));});
+   if(!nf){ M=[nombres.map(function(){return '';})]; }
+   hoja.cargar(M,{encabezado:false,nombres:nombres});
+   montarOrden(datosForm.length);
+   var ords=datosForm.map(function(d){ return HPHoja.numeros(d.orden||'').valores.map(String); });
+   var nfo=Math.max.apply(null,ords.map(function(c){return c.length;}).concat([0]));
+   if(nfo){ var MO=[]; for(var i=0;i<nfo;i++) MO.push(ords.map(function(c){return c[i]==null?'':c[i];})); ho.cargar(MO,{encabezado:false}); det.open=true; }
+   cargando=false;
+ };
+ var lf=window.leerFormulario;
+ window.leerFormulario=function(){
+   var C=hoja.columnas(), O=ho?ho.columnas():[], malas=0;
+   C.forEach(function(c,j){ hoja.valores(j); malas+=c.malas.length; });
+   O.forEach(function(c,j){ ho.valores(j); malas+=c.malas.length; });
+   var idx=[]; C.forEach(function(c,j){ if(c.n>0) idx.push(j); });
+   hoja.__malas=malas; if(idx.length<2){ hoja.__malas=1; hoja.mensaje('Se necesitan al menos 2 columnas con datos (tratamientos).'); }
+   datosForm=idx.map(function(j,k){ var c=C[j], nom=c.nombre; if(/^Variable \d+$/.test(nom)) nom='Tratamiento '+(j+1);
+     return {nombre:nom, valores:c.valores.join(', '), orden:(O[j]&&O[j].valores.length)?O[j].valores.join(', '):''}; });
+ };
+ hoja.guardar({ta:gc,api:hoja,sel:'.calc-btn',sync:function(){ window.leerFormulario(); }});
+ window.renderGrupos();
+})();
+</script>
 </body>
 </html>

@@ -479,5 +479,22 @@ function preguntar() {
   <small>Herramientas de uso orientativo; no reemplazan el criterio de un profesional idóneo. Última revisión del sitio: noviembre de 2026.</small>
 </div>
 <script src="/js/hp-eventos.js" defer></script>
+<script src="../js/hp-hoja.js"></script>
+<script>
+(function(){
+ if(!window.HPHoja||typeof loadIC!=='function') return;
+ var EJA=[['Datos'],['12'],['15'],['18'],['14'],['20'],['16'],['13'],['17']];
+ var EJP=[['Antes','Después'],['10','12'],['12','13'],['9','10'],['15','17'],['11','12'],['13','14']];
+ function insertar(ta,id){ var d=document.createElement('div'); d.id=id; d.style.margin='0.4rem 0 0.7rem'; var g=document.getElementById(ta); g=g.closest('.param-group')||g; g.parentNode.insertBefore(d,g); return d; }
+ function montar(){
+   if(document.getElementById('datos-auxiliares'))
+     window.__hojaA=HPHoja.enlazar(insertar('datos-auxiliares','hoja-aux'),{columnas:[{nombre:'Datos',ta:'datos-auxiliares'}],filas:8,ejemplo:EJA,botones:['button[onclick*="calcularAuxiliar"]']});
+   
+ }
+ var lp=loadIC;
+ window.loadIC=function(id,btn){ lp(id,btn); montar(); };
+ montar();
+})();
+</script>
 </body>
 </html>
