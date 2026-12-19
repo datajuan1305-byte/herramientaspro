@@ -151,6 +151,24 @@
 .edu-pro summary{cursor:pointer;color:var(--text,#e8edf8);font-weight:600}.edu-pro details p{margin:.5rem 0 0}
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
+.edu-pro{border-top-color:#d5dbe5}
+.edu-pro h2,.edu-pro strong,.edu-pro summary{color:#12233d}
+.edu-pro h3,.edu-pro a{color:#0b5f80}
+.edu-pro p,.edu-pro ul,.edu-pro ol,.edu-pro li{color:#3d4a5c}
+.edu-pro ol{padding-left:1.3rem;margin:0 0 .8rem}
+.edu-pro code{background:rgba(18,35,61,.07)}
+.edu-pro details{background:#fff;border-color:#d5dbe5}
+.edu-pro .ejemplo{background:rgba(11,95,128,.07);border-left-color:#0b5f80}
+.hp-rel{position:relative;z-index:5;max-width:960px;margin:2rem auto 0;padding:0 2rem}
+.hp-rel h2{color:#12233d;font-size:1.15rem;margin:0 0 .3rem}
+.hp-rel p{color:#3d4a5c;font-size:.9rem;margin:0 0 .9rem}
+.hp-rel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+.hp-rel li{margin:0}
+.hp-rel a{display:block;height:100%;box-sizing:border-box;background:#fff;border:1px solid #d5dbe5;border-radius:10px;padding:.8rem 1rem;text-decoration:none;color:#12233d}
+.hp-rel a:hover,.hp-rel a:focus-visible{border-color:#0b5f80;box-shadow:0 2px 10px rgba(18,35,61,.1)}
+.hp-rel a strong{display:block;color:#0b5f80;font-size:.95rem;margin-bottom:.25rem}
+.hp-rel a span{display:block;color:#3d4a5c;font-size:.85rem;line-height:1.5}
+@media(max-width:700px){.hp-rel{padding:0 1rem}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo sé si estoy en el 2277 o en el 1278?", "acceptedAnswer": {"@type": "Answer", "text": "Por la fecha de vinculación: antes de la vigencia del Decreto 1278 de 2002 corresponde al 2277; las vinculaciones posteriores corresponden al 1278, salvo reglas de transición."}}, {"@type": "Question", "name": "¿Puedo pasar del 1278 al 2277?", "acceptedAnswer": {"@type": "Answer", "text": "No. Los docentes del 1278 permanecen en ese estatuto."}}, {"@type": "Question", "name": "¿Los posgrados suben el salario automáticamente?", "acceptedAnswer": {"@type": "Answer", "text": "No. Se debe cumplir el procedimiento y los requisitos de cada régimen y solicitar el ascenso a la entidad nominadora."}}, {"@type": "Question", "name": "¿Por qué mi salario difiere de la herramienta?", "acceptedAnswer": {"@type": "Answer", "text": "Pueden influir bonificaciones, descuentos, el decreto salarial aplicable o el nivel exacto. El desprendible de pago es la fuente oficial."}}]}</script>
 </head>
@@ -644,6 +662,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<aside class="hp-rel" id="herramientas-relacionadas" aria-labelledby="hp-rel-t">
+<h2 id="hp-rel-t">Herramientas relacionadas</h2>
+<p>Otras herramientas para docentes que se complementan con esta:</p>
+<ul><li><a href="/docentes/pension-docente/" data-rel="pension-docente"><strong>Pensión docente</strong><span>Estima tu mesada y cuándo podrías pensionarte (Ley 91 de 1989 y FOMAG).</span></a></li><li><a href="/docentes/credito-fna/" data-rel="credito-fna"><strong>Simulador de crédito FNA</strong><span>Cuota mensual, total a pagar y tabla de amortización del Fondo Nacional del Ahorro.</span></a></li></ul>
+</aside>
 <article class="edu-pro" id="guia-educativa">
 <h2>Escalafón docente en Colombia: cómo se organiza el salario</h2>
 <h3>Dos estatutos, dos escalafones</h3>
@@ -655,6 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <h3>Cómo usar la herramienta</h3>
 <p>Elija el decreto, el grado o nivel, la jornada y las bonificaciones que aplican para estimar su asignación mensual. Cuando cambie el decreto anual, confirme el valor con su secretaría de educación o con su desprendible de pago.</p><p><em>Esta guía es informativa y la herramienta entrega estimaciones. Antes de presentar declaraciones o tomar decisiones, confirme los valores con un contador público o con la norma vigente.</em></p>
 <div class="ejemplo"><h3 style="margin-top:.6rem">Cómo leer el resultado</h3><p>Suponga un docente del Decreto 1278, grado 2, nivel A, jornada completa. Seleccione esas opciones, agregue la bonificación de zona si trabaja en una sede rural de difícil acceso y la herramienta suma la asignación básica y las bonificaciones. Compare el resultado con su desprendible: si el valor básico coincide, la diferencia suele estar en bonificaciones o descuentos de ley.</p></div>
+<div class="ejemplo"><h3 style="margin-top:.6rem">Ejemplo resuelto con cifras de 2026</h3><p>Docente del Decreto 1278, grado 2, nivel A, con título de licenciado o profesional sin especialización, que trabaja en una sede de difícil acceso.</p><ol><li><strong>Asignación básica (tabla):</strong> $3.821.274 mensuales, según el <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=273798" target="_blank" rel="noopener">Decreto 299 de 2026</a>.</li><li><strong>Bonificación por zona de difícil acceso (10 %):</strong> $3.821.274 × 0,10 = $382.127.</li><li><strong>Total devengado:</strong> $3.821.274 + $382.127 = <strong>$4.203.401</strong>. A este nivel la herramienta no suma auxilio de transporte, porque la asignación básica supera dos salarios mínimos ($3.501.810).</li></ol><p>Si el mismo docente asciende al nivel B (también sin especialización), su asignación básica pasa a $4.992.967: son $1.171.693 más al mes, un aumento de 30,7 %. El neto que aparece en su desprendible depende además de los descuentos de ley y personales (salud, pensión, aportes al FOMAG, libranzas), que la calculadora de nómina estima de forma general: compárelo siempre con su desprendible.</p></div>
 <h3>Errores frecuentes y buenas prácticas</h3>
 <p>Antes de tomar decisiones con el resultado, confirme su situación con la secretaría de educación certificada que administra su vinculación: el estatuto aplicable (Decreto 2277 de 1979 o Decreto 1278 de 2002), el grado o nivel actual y los requisitos de ascenso pueden tener particularidades que una calculadora general no recoge. Verifique también las tablas salariales vigentes publicadas por el Ministerio de Educación para el año, porque cambian con los acuerdos y decretos de nivelación salarial.</p><p>Guarde los certificados de estudios, evaluaciones y tiempo de servicio que respaldan su ascenso o reubicación, y tenga en cuenta que la bonificación, los descuentos y otros factores pueden modificar el valor que usted recibe.</p>
 <h3>Preguntas frecuentes</h3>

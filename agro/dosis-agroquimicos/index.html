@@ -152,6 +152,24 @@
 .edu-pro summary{cursor:pointer;color:var(--text,#e8edf8);font-weight:600}.edu-pro details p{margin:.5rem 0 0}
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
+.edu-pro{border-top-color:#d5dbe5}
+.edu-pro h2,.edu-pro strong,.edu-pro summary{color:#12233d}
+.edu-pro h3,.edu-pro a{color:#0b5f80}
+.edu-pro p,.edu-pro ul,.edu-pro ol,.edu-pro li{color:#3d4a5c}
+.edu-pro ol{padding-left:1.3rem;margin:0 0 .8rem}
+.edu-pro code{background:rgba(18,35,61,.07)}
+.edu-pro details{background:#fff;border-color:#d5dbe5}
+.edu-pro .ejemplo{background:rgba(11,95,128,.07);border-left-color:#0b5f80}
+.hp-rel{position:relative;z-index:5;max-width:960px;margin:2rem auto 0;padding:0 2rem}
+.hp-rel h2{color:#12233d;font-size:1.15rem;margin:0 0 .3rem}
+.hp-rel p{color:#3d4a5c;font-size:.9rem;margin:0 0 .9rem}
+.hp-rel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+.hp-rel li{margin:0}
+.hp-rel a{display:block;height:100%;box-sizing:border-box;background:#fff;border:1px solid #d5dbe5;border-radius:10px;padding:.8rem 1rem;text-decoration:none;color:#12233d}
+.hp-rel a:hover,.hp-rel a:focus-visible{border-color:#0b5f80;box-shadow:0 2px 10px rgba(18,35,61,.1)}
+.hp-rel a strong{display:block;color:#0b5f80;font-size:.95rem;margin-bottom:.25rem}
+.hp-rel a span{display:block;color:#3d4a5c;font-size:.85rem;line-height:1.5}
+@media(max-width:700px){.hp-rel{padding:0 1rem}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Puedo aumentar la dosis para mayor efecto?", "acceptedAnswer": {"@type": "Answer", "text": "No. Una dosis mayor a la registrada es riesgosa, ilegal para el uso del producto y puede generar fitotoxicidad, residuos y resistencia."}}, {"@type": "Question", "name": "¿Qué es el periodo de carencia?", "acceptedAnswer": {"@type": "Answer", "text": "El tiempo mínimo entre la última aplicación y la cosecha para que los residuos queden dentro de los límites permitidos."}}, {"@type": "Question", "name": "¿Cómo calibro la aspersora?", "acceptedAnswer": {"@type": "Answer", "text": "Mida cuánta agua gasta en un área conocida, caminando a velocidad constante, y calcule el volumen por hectárea."}}, {"@type": "Question", "name": "¿Qué hago con los envases vacíos?", "acceptedAnswer": {"@type": "Answer", "text": "Haga triple lavado, inutilice el envase y llévelo a los puntos de recolección autorizados; nunca los reutilice."}}]}</script>
 </head>
@@ -633,6 +651,11 @@
   }
 </script>
 
+<aside class="hp-rel" id="herramientas-relacionadas" aria-labelledby="hp-rel-t">
+<h2 id="hp-rel-t">Herramientas relacionadas</h2>
+<p>Para planear el cultivo completo, estas herramientas se complementan con esta:</p>
+<ul><li><a href="/agro/presupuesto-agricola/" data-rel="presupuesto-agricola"><strong>Presupuesto de producción agrícola</strong><span>Costos por hectárea, ingresos, rentabilidad y punto de equilibrio del lote.</span></a></li><li><a href="/agro/fertilizacion-npk/" data-rel="fertilizacion-npk"><strong>Fertilización NPK</strong><span>Dosis de nitrógeno, fósforo y potasio por hectárea para cultivos colombianos.</span></a></li><li><a href="/agro/rendimiento-cultivos/" data-rel="rendimiento-cultivos"><strong>Rendimiento por cultivo</strong><span>Producción esperada, ingresos, costos y rentabilidad por cultivo.</span></a></li></ul>
+</aside>
 <article class="edu-pro" id="guia-educativa">
 <h2>Dosis de agroquímicos por hectárea y por tanque</h2>
 <h3>Siempre la etiqueta primero</h3>

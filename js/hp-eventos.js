@@ -43,4 +43,17 @@
       window.gtag('event', c.ev, { herramienta: h.nombre, seccion: h.seccion, accion: c.accion });
     } catch (err) { /* la medición nunca debe romper la herramienta */ }
   }, true);
+  /* Clics en los bloques «Herramientas relacionadas» y «Las más consultadas».
+     Solo registra el nombre de la página de origen y de destino. */
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest('a[data-rel], a[data-top]') : null;
+      if (!a || typeof window.gtag !== 'function') return;
+      window.gtag('event', 'clic_herramienta_relacionada', {
+        origen: herramienta().nombre,
+        destino: a.getAttribute('data-rel') || a.getAttribute('data-top'),
+        bloque: a.hasAttribute('data-top') ? 'mas_consultadas' : 'relacionadas'
+      });
+    } catch (err) { /* la medición nunca debe romper la página */ }
+  }, true);
 })();

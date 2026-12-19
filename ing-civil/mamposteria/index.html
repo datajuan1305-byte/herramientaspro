@@ -150,6 +150,24 @@
 .edu-pro summary{cursor:pointer;color:var(--text,#e8edf8);font-weight:600}.edu-pro details p{margin:.5rem 0 0}
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
+.edu-pro{border-top-color:#d5dbe5}
+.edu-pro h2,.edu-pro strong,.edu-pro summary{color:#12233d}
+.edu-pro h3,.edu-pro a{color:#0b5f80}
+.edu-pro p,.edu-pro ul,.edu-pro ol,.edu-pro li{color:#3d4a5c}
+.edu-pro ol{padding-left:1.3rem;margin:0 0 .8rem}
+.edu-pro code{background:rgba(18,35,61,.07)}
+.edu-pro details{background:#fff;border-color:#d5dbe5}
+.edu-pro .ejemplo{background:rgba(11,95,128,.07);border-left-color:#0b5f80}
+.hp-rel{position:relative;z-index:5;max-width:960px;margin:2rem auto 0;padding:0 2rem}
+.hp-rel h2{color:#12233d;font-size:1.15rem;margin:0 0 .3rem}
+.hp-rel p{color:#3d4a5c;font-size:.9rem;margin:0 0 .9rem}
+.hp-rel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+.hp-rel li{margin:0}
+.hp-rel a{display:block;height:100%;box-sizing:border-box;background:#fff;border:1px solid #d5dbe5;border-radius:10px;padding:.8rem 1rem;text-decoration:none;color:#12233d}
+.hp-rel a:hover,.hp-rel a:focus-visible{border-color:#0b5f80;box-shadow:0 2px 10px rgba(18,35,61,.1)}
+.hp-rel a strong{display:block;color:#0b5f80;font-size:.95rem;margin-bottom:.25rem}
+.hp-rel a span{display:block;color:#3d4a5c;font-size:.85rem;line-height:1.5}
+@media(max-width:700px){.hp-rel{padding:0 1rem}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué espesor de junta se recomienda?", "acceptedAnswer": {"@type": "Answer", "text": "Entre 1,0 y 1,5 cm en la mayoría de muros no estructurales; para mampostería estructural, siga las especificaciones del Título D de la NSR-10."}}, {"@type": "Question", "name": "¿Por qué el mismo muro necesita menos mortero con bloque que con ladrillo?", "acceptedAnswer": {"@type": "Answer", "text": "Porque el bloque es más grande y tiene menos juntas por metro cuadrado."}}, {"@type": "Question", "name": "¿Cuánto desperdicio debo asumir?", "acceptedAnswer": {"@type": "Answer", "text": "Entre 3 % y 5 % en unidades; el mortero pierde más, por derrames y adherencia a herramientas."}}, {"@type": "Question", "name": "¿La herramienta descuenta los vanos?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, con medidas estándar: 0,90 × 2,10 m para puertas y 1,20 × 1,20 m para ventanas. Si las suyas son distintas, ajuste el área."}}]}</script>
 <style id="trust-css">.edu-pro .trust{border:1px solid #d9d9d4;border-left:3px solid #2a7fff;background:rgba(42,127,255,.05);padding:.2rem 1rem .7rem;border-radius:8px;margin:1.2rem 0}.edu-pro .trust h3{margin:.8rem 0 .3rem}.edu-pro .trust ul{margin:.2rem 0 .4rem 1.1rem}.edu-pro .trust li{margin:.25rem 0;font-size:.95em}.edu-pro .trust p{font-size:.92em;margin:.4rem 0}.edu-pro .trust,.edu-pro .trust p,.edu-pro .trust li{color:#26304a}.edu-pro .trust strong,.edu-pro .trust em{color:#111a33}.edu-pro .trust a{color:#0b57d0}</style>
@@ -565,6 +583,11 @@ function calcularPanete() {
 }
 </script>
 
+<aside class="hp-rel" id="herramientas-relacionadas" aria-labelledby="hp-rel-t">
+<h2 id="hp-rel-t">Herramientas relacionadas</h2>
+<p>Si este cálculo hace parte de un presupuesto de obra, estas herramientas lo completan:</p>
+<ul><li><a href="/ing-civil/apu-precios-unitarios/" data-rel="apu-precios-unitarios"><strong>Análisis de precios unitarios (APU)</strong><span>Materiales, mano de obra y equipos de cada actividad de obra, con AIU e IVA.</span></a></li><li><a href="/ing-civil/acero-refuerzo/" data-rel="acero-refuerzo"><strong>Calculadora de acero de refuerzo</strong><span>Varillas, traslapes, pesos y cantidad de acero por elemento estructural.</span></a></li><li><a href="/ing-civil/presupuesto-construccion/" data-rel="presupuesto-construccion"><strong>Presupuesto de construcción por m²</strong><span>Costos directos e indirectos y estimación por tipo de obra.</span></a></li></ul>
+</aside>
 <article class="edu-pro" id="guia-educativa">
 <h2>Mampostería: cuántas unidades, mortero y pañete necesita un muro</h2>
 <h3>Del área del muro a las unidades</h3>

@@ -113,6 +113,24 @@
 .edu-pro summary{cursor:pointer;color:var(--text,#e8edf8);font-weight:600}.edu-pro details p{margin:.5rem 0 0}
 .edu-pro .ejemplo{background:rgba(0,212,255,.06);border-left:3px solid var(--accent,#00d4ff);padding:.2rem 1rem;border-radius:0 8px 8px 0;margin:1.2rem 0}
 @media(max-width:700px){.edu-pro{padding:1.4rem 1rem 2.5rem}}
+.edu-pro{border-top-color:#d5dbe5}
+.edu-pro h2,.edu-pro strong,.edu-pro summary{color:#12233d}
+.edu-pro h3,.edu-pro a{color:#0b5f80}
+.edu-pro p,.edu-pro ul,.edu-pro ol,.edu-pro li{color:#3d4a5c}
+.edu-pro ol{padding-left:1.3rem;margin:0 0 .8rem}
+.edu-pro code{background:rgba(18,35,61,.07)}
+.edu-pro details{background:#fff;border-color:#d5dbe5}
+.edu-pro .ejemplo{background:rgba(11,95,128,.07);border-left-color:#0b5f80}
+.hp-rel{position:relative;z-index:5;max-width:960px;margin:2rem auto 0;padding:0 2rem}
+.hp-rel h2{color:#12233d;font-size:1.15rem;margin:0 0 .3rem}
+.hp-rel p{color:#3d4a5c;font-size:.9rem;margin:0 0 .9rem}
+.hp-rel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+.hp-rel li{margin:0}
+.hp-rel a{display:block;height:100%;box-sizing:border-box;background:#fff;border:1px solid #d5dbe5;border-radius:10px;padding:.8rem 1rem;text-decoration:none;color:#12233d}
+.hp-rel a:hover,.hp-rel a:focus-visible{border-color:#0b5f80;box-shadow:0 2px 10px rgba(18,35,61,.1)}
+.hp-rel a strong{display:block;color:#0b5f80;font-size:.95rem;margin-bottom:.25rem}
+.hp-rel a span{display:block;color:#3d4a5c;font-size:.85rem;line-height:1.5}
+@media(max-width:700px){.hp-rel{padding:0 1rem}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué precio uso?", "acceptedAnswer": {"@type": "Answer", "text": "El de su zona, en finca o plaza, que suele ser menor al de los reportes de mercado mayorista; el SIPSA publica referencias."}}, {"@type": "Question", "name": "¿Cómo incluyo los riesgos?", "acceptedAnswer": {"@type": "Answer", "text": "Haga escenarios con rendimientos y precios más bajos para ver cuánto aguanta el cultivo."}}, {"@type": "Question", "name": "¿Debo incluir mi mano de obra?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, valorarla permite ver si el negocio paga su trabajo y no solo los insumos."}}, {"@type": "Question", "name": "¿Y los cultivos perennes?", "acceptedAnswer": {"@type": "Answer", "text": "Reparta la inversión de establecimiento en los años productivos, y presupueste por año de producción."}}]}</script>
 </head>
@@ -483,6 +501,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<aside class="hp-rel" id="herramientas-relacionadas" aria-labelledby="hp-rel-t">
+<h2 id="hp-rel-t">Herramientas relacionadas</h2>
+<p>Para planear el cultivo completo, estas herramientas se complementan con esta:</p>
+<ul><li><a href="/agro/rendimiento-cultivos/" data-rel="rendimiento-cultivos"><strong>Rendimiento por cultivo</strong><span>Producción esperada, ingresos, costos y rentabilidad por cultivo.</span></a></li><li><a href="/agro/dosis-agroquimicos/" data-rel="dosis-agroquimicos"><strong>Dosis de agroquímicos</strong><span>Convierte la dosis de la etiqueta a producto por bomba, tanque o hectárea.</span></a></li><li><a href="/agro/fertilizacion-npk/" data-rel="fertilizacion-npk"><strong>Fertilización NPK</strong><span>Dosis de nitrógeno, fósforo y potasio por hectárea para cultivos colombianos.</span></a></li></ul>
+</aside>
 <article class="edu-pro" id="guia-educativa">
 <h2>Presupuesto de producción agrícola: costos, rentabilidad y punto de equilibrio</h2>
 <h3>Por qué presupuestar antes de sembrar</h3>
